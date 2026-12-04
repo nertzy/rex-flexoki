@@ -4,11 +4,11 @@ Light and dark [Flexoki](https://stephango.com/flexoki) palettes for [Rex](https
 
 ## Light preview
 
-![On paper: a gray user message, an unboxed reply, a quiet finished tool and a gold running tool](preview/light.png)
+![On paper: a gray user message, an unboxed reply, a pale green finished tool and a warm gray running tool](preview/light.png)
 
 ## Dark preview
 
-![On ink: a gray user message, an unboxed reply and finished tool, and an olive running tool](preview/dark.png)
+![On ink: a gray user message, an unboxed reply, a deep green finished tool and a warm gray running tool](preview/dark.png)
 
 Both previews show a sample pi conversation rendered from Rex's terminal capture, not its window chrome.
 
@@ -22,7 +22,7 @@ make install
 
 This uses Rex's own import action. If more than one Mac app is connected, run `rex client ls` and pass the local app's ID as `REX_CLIENT`. Without Make or Ruby, use **Settings > Themes > Import Theme** on each file in [rex/](rex/).
 
-In **Settings > Themes**, choose **rex-flexoki-light** for Light Mode and **rex-flexoki-dark** for Dark Mode. Rex controls its own interface surfaces; **Tint with theme** is optional.
+In **Settings > Themes**, choose **rex-flexoki-light** for Light Mode and **rex-flexoki-dark** for Dark Mode. For the authored colors, turn off **Force theme palette for text** and **Use Display P3 color space** in **Settings > Terminal > Colors**. These palettes are checked in sRGB. **Tint with theme** affects Rex's interface, not pi's tool blocks.
 
 ## Match pi to Rex
 
@@ -37,7 +37,7 @@ For regular use, run `make install-pi`. It copies the JSON files into `$PI_CODIN
 ## Design
 
 - **Conversation:** the user band uses Flexoki base-400 on paper and base-700 on ink. Ordinary assistant text has no colored panel.
-- **Tools:** running tools use gold on paper and olive on ink. The band disappears or fades to a quiet neutral when the tool finishes. Errors keep their own red-tinted surface.
+- **Tools:** running tools use a neutral band in both appearances. A finished tool recedes to pale green on paper or near-black green on ink. Errors keep their own red-tinted surface.
 - **Terminal:** selections get a cyan tint rather than the neutral user band. Bright ANSI colors stay distinct from their normal counterparts. Programs that paint their own backgrounds can override these choices.
 
 ## Contrast and state cues
@@ -50,7 +50,7 @@ A palette cannot add speaker labels or announce a tool's state to a screen reade
 
 ## Palette sources and credits
 
-The color values come directly from [Steph Ango's Flexoki palette](https://github.com/kepano/flexoki/blob/8d723bac4a9ac46adfdf99d42155286977aac72a/css/flexoki.css), under the [MIT license](LICENSE). The Rex and pi role assignments are original to this project.
+The colors come from [Steph Ango's Flexoki palette](https://github.com/kepano/flexoki/blob/8d723bac4a9ac46adfdf99d42155286977aac72a/css/flexoki.css), under the [MIT license](LICENSE). The dark running band interpolates between Flexoki base-700 and base-600 to preserve contrast without using a saturated fill. The Rex and pi role assignments are original to this project.
 
 We compared against the [Flexoki themes bundled with cmux](https://github.com/manaflow-ai/cmux/tree/main/Resources/ghostty/themes). Those files are not vendored here. The files in `rex/` use the Ghostty palette format that Rex imports.
 
