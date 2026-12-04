@@ -42,8 +42,13 @@ end
   end
   check.call("user text", colors.fetch("userMessageText"), prompt, 7)
   pending = colors.fetch("toolPendingBg")
-  check.call("running on canvas", pending, canvas, 3)
-  check.call("running vs finished", pending, colors.fetch("toolSuccessBg"), 3)
+  if mode == "light"
+    raise "#{name}: expected a faint running tint" unless (1.1..1.35).cover?(contrast(pending, canvas))
+    raise "#{name}: running and finished fills match" if pending == colors.fetch("toolSuccessBg")
+  else
+    check.call("running on canvas", pending, canvas, 3)
+    check.call("running vs finished", pending, colors.fetch("toolSuccessBg"), 3)
+  end
   check.call("pi selected row", colors.fetch("selectedBg"), canvas, 3)
   check.call("search match", colors.fetch("searchMatchBg"), canvas, 3)
   check.call("search text", colors.fetch("searchMatchText"), colors.fetch("searchMatchBg"), 4.5)

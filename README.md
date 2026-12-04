@@ -4,7 +4,7 @@ Light and dark [Flexoki](https://stephango.com/flexoki) palettes for [Rex](https
 
 ## Light preview
 
-![On paper: a gray user message, an unboxed reply, a pale green finished tool and a warm gray running tool](preview/light.png)
+![On paper: a gray user message, an unboxed reply, a pale green finished tool and a pale blue-gray running tool](preview/light.png)
 
 ## Dark preview
 
@@ -37,12 +37,12 @@ For regular use, run `make install-pi`. It copies the JSON files into `$PI_CODIN
 ## Design
 
 - **Conversation:** the user band uses a faint Flexoki base-100 tint on paper and base-700 on ink. Ordinary assistant text has no colored panel.
-- **Tools:** running tools use a neutral band in both appearances. A finished tool recedes to pale green on paper or near-black green on ink. Errors keep their own red-tinted surface.
+- **Tools:** running tools use a faint blue-gray tint on paper and a neutral band on ink. A finished tool recedes to pale green on paper or near-black green on ink. Errors keep their own red-tinted surface.
 - **Terminal:** selections get a cyan tint rather than the neutral user band. Bright ANSI colors stay distinct from their normal counterparts. Programs that paint their own backgrounds can override these choices.
 
 ## Contrast and state cues
 
-`make check` measures the shipped sRGB values. Markdown, syntax, and tool text must reach 4.5:1 on the message and tool surfaces, including selected rows. Running tool blocks must differ from both the canvas and completed output by at least 3:1. The selected terminal range must also differ from the canvas by at least 3:1.
+`make check` measures the shipped sRGB values. Markdown, syntax, and tool text must reach 4.5:1 on the message and tool surfaces, including selected rows. On paper, running and finished tools use different hues rather than a dark fill. On ink, running blocks differ from both the canvas and completed output by at least 3:1. The selected terminal range must also differ from the canvas by at least 3:1.
 
 Text that can appear on a colored band stays close to ink or paper. The cursor, editor borders, and terminal ANSI colors can use stronger accents because they do not have to work on every band.
 
