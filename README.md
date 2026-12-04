@@ -4,11 +4,11 @@ Light and dark [Flexoki](https://stephango.com/flexoki) palettes for [Rex](https
 
 ## Light preview
 
-![On paper: a gray user message, an unboxed reply, a pale green finished tool and a pale blue-gray running tool](preview/light.png)
+![On paper: a gray user message, an unboxed reply, pale green, red, and yellow tool blocks](preview/light.png)
 
 ## Dark preview
 
-![On ink: a gray user message, an unboxed reply, a deep green finished tool and a warm gray running tool](preview/dark.png)
+![On ink: a gray user message, an unboxed reply, deep green, red, and yellow tool blocks](preview/dark.png)
 
 Both previews show a sample pi conversation rendered from Rex's terminal capture, not its window chrome.
 
@@ -37,12 +37,12 @@ For regular use, run `make install-pi`. It copies the JSON files into `$PI_CODIN
 ## Design
 
 - **Conversation:** the user band uses a faint Flexoki base-100 tint on paper and base-700 on ink. Ordinary assistant text has no colored panel.
-- **Tools:** running tools use a faint blue-gray tint on paper and a neutral band on ink. A finished tool recedes to pale green on paper or near-black green on ink. Errors keep their own red-tinted surface.
+- **Tools:** yellow means running, green means finished, and red means failed. Within each theme, the fills have similar brightness so that no state dominates.
 - **Terminal:** selections get a cyan tint rather than the neutral user band. Bright ANSI colors stay distinct from their normal counterparts. Programs that paint their own backgrounds can override these choices.
 
 ## Contrast and state cues
 
-`make check` measures the shipped sRGB values. Markdown, syntax, and tool text must reach 4.5:1 on the message and tool surfaces, including selected rows. On paper, running and finished tools use different hues rather than a dark fill. On ink, running blocks differ from both the canvas and completed output by at least 3:1. The selected terminal range must also differ from the canvas by at least 3:1.
+`make check` measures the shipped sRGB values. Markdown, syntax, and tool text must reach 4.5:1 on the message and tool surfaces, including selected rows. The three tool fills stay within 1.05:1 contrast of each other in each theme. The fills sit close to the canvas in both themes; hue, rather than brightness, distinguishes the tool states. The selected terminal range must also differ from the canvas by at least 3:1.
 
 Text that can appear on a colored band stays close to ink or paper. The cursor, editor borders, and terminal ANSI colors can use stronger accents because they do not have to work on every band.
 
@@ -50,7 +50,7 @@ A palette cannot add speaker labels or announce a tool's state to a screen reade
 
 ## Palette sources and credits
 
-The colors come from [Steph Ango's Flexoki palette](https://github.com/kepano/flexoki/blob/8d723bac4a9ac46adfdf99d42155286977aac72a/css/flexoki.css), under the [MIT license](LICENSE). The dark running band interpolates between Flexoki base-700 and base-600 to preserve contrast without using a saturated fill. The Rex and pi role assignments are original to this project.
+The colors come from [Steph Ango's Flexoki palette](https://github.com/kepano/flexoki/blob/8d723bac4a9ac46adfdf99d42155286977aac72a/css/flexoki.css), under the [MIT license](LICENSE). The tool fills match the relative luminance of Flexoki yellow-50 on paper and green-900 on ink. The Rex and pi role assignments are original to this project.
 
 We compared against the [Flexoki themes bundled with cmux](https://github.com/manaflow-ai/cmux/tree/main/Resources/ghostty/themes). Those files are not vendored here. The files in `rex/` use the Ghostty palette format that Rex imports.
 

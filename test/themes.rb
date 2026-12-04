@@ -42,12 +42,13 @@ end
   end
   check.call("user text", colors.fetch("userMessageText"), prompt, 7)
   pending = colors.fetch("toolPendingBg")
-  if mode == "light"
-    raise "#{name}: expected a faint running tint" unless (1.1..1.35).cover?(contrast(pending, canvas))
-    raise "#{name}: running and finished fills match" if pending == colors.fetch("toolSuccessBg")
-  else
-    check.call("running on canvas", pending, canvas, 3)
-    check.call("running vs finished", pending, colors.fetch("toolSuccessBg"), 3)
+  tool_fills = colors.values_at("toolPendingBg", "toolSuccessBg", "toolErrorBg")
+  tool_fills.combination(2) do |a, b|
+    raise "#{name}: tool fills must have distinct colors" if a == b
+    raise "#{name}: #{a} and #{b} differ in brightness (need at most 1.05:1)" if contrast(a, b) > 1.05
+  end
+  tool_fills.each do |fill|
+    raise "#{name}: expected a faint tool tint for #{fill}" unless (1.1..1.35).cover?(contrast(fill, canvas))
   end
   check.call("pi selected row", colors.fetch("selectedBg"), canvas, 3)
   check.call("search match", colors.fetch("searchMatchBg"), canvas, 3)

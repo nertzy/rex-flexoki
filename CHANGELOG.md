@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Changed in-progress pi tool blocks to yellow and matched the brightness of running, finished, and failed blocks within each theme.
+
 ## 0.1.0 - 2026-12-04
 
 - Added light and dark Flexoki palettes for Rex, with optional matching pi themes.
