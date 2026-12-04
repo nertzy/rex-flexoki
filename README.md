@@ -1,6 +1,6 @@
 # Rex Flexoki
 
-Light and dark [Flexoki](https://stephango.com/flexoki) palettes for [Rex](https://www.superlogical.com/rex), with optional matching [pi](https://pi.dev) themes. In a conversation, your messages get a warm gray stripe; replies stay on the paper or ink canvas. Cyan marks the cursor, not the entire interface.
+Light and dark [Flexoki](https://stephango.com/flexoki) palettes for [Rex](https://www.superlogical.com/rex), with optional matching themes for [pi](https://pi.dev) and [Glow](https://github.com/charmbracelet/glow). In a conversation, your messages get a warm gray stripe; replies stay on the paper or ink canvas. Cyan marks the cursor, not the entire interface.
 
 ## Light preview
 
@@ -23,6 +23,24 @@ make install
 This uses Rex's own import action. If more than one Mac app is connected, run `rex client ls` and pass the local app's ID as `REX_CLIENT`. Without Make or Ruby, use **Settings > Themes > Import Theme** on each file in [rex/](rex/).
 
 In **Settings > Themes**, choose **rex-flexoki-light** for Light Mode and **rex-flexoki-dark** for Dark Mode. For the authored colors, turn off **Force theme palette for text** and **Use Display P3 color space** in **Settings > Terminal > Colors**. These palettes are checked in sRGB. **Tint with theme** affects Rex's interface, not pi's tool blocks.
+
+## Read Markdown in a Rex pane
+
+Use [rex-flexoki for Glow](glow/rex-flexoki.json) instead of Glow's automatic style, which can pick dark-mode colors on paper. The same file works on paper and ink: body text and fenced code use Rex's foreground, links use underlined blue, and inline code uses cyan.
+
+From this checkout, render a file directly:
+
+```sh
+glow -s ./glow/rex-flexoki.json README.md
+```
+
+Or open an interactive preview beside your terminal. Scroll in Glow and press `q` to quit:
+
+```sh
+rex split -c "$PWD" --focus=false -- glow --tui -s "$PWD/glow/rex-flexoki.json" CONTRIBUTING.md
+```
+
+Neither command changes your default. To use the theme everywhere, run `glow config` and set `style` to the absolute path of `rex-flexoki.json`.
 
 ## Match pi to Rex
 

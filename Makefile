@@ -21,3 +21,4 @@ install-pi:
 
 check:
 	@ruby test/themes.rb
+	@if command -v glow >/dev/null 2>&1; then ruby test/glow.rb; else echo 'Glow not installed; skipping renderer check.'; fi

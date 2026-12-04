@@ -14,6 +14,11 @@ def contrast(a, b)
   (light + 0.05) / (dark + 0.05)
 end
 
+glow = JSON.parse(File.read("glow/rex-flexoki.json"))
+%w[document text paragraph code_block].each do |role|
+  raise "Glow #{role}: expected terminal foreground" if glow.fetch(role, {}).key?("color")
+end
+
 %w[light dark].each do |mode|
   name = "rex-flexoki-#{mode}"
   terminal = File.readlines("rex/#{name}", chomp: true).map { |line| line.split(" = ", 2) }
@@ -33,6 +38,12 @@ end
   check = lambda do |role, foreground, background, floor|
     ratio = contrast(foreground, background)
     raise "%s: %s (%s on %s) %.2f:1, need %s:1" % [name, role, foreground, background, ratio, floor] if ratio < floor
+  end
+
+  check.call("default terminal text", settings.fetch("foreground"), canvas, 4.5)
+  glow.each do |role, style|
+    raise "Glow #{role}: expected terminal background" if style.key?("background_color")
+    check.call("Glow #{role}", slots.to_h.fetch(style.fetch("color")), canvas, 4.5) if style.key?("color")
   end
 
   if mode == "light"
