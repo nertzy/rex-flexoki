@@ -2,5 +2,7 @@
 
 ## Unreleased
 
-- Distinguished running tools from completed output and strengthened message, selection, and text contrast.
-- Added Rex palettes with matching pi conversation themes in light and dark appearances.
+## 0.1.0 - 2026-12-04
+
+- Added light and dark Flexoki palettes for Rex, with optional matching pi themes.
+- Gave light-mode messages a faint paper tint, streaming tools a pale blue-gray background, and completed tools a soft green background.
