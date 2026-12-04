@@ -1,5 +1,5 @@
 palette = 0=#100F0F
-palette = 1=#D14D41
+palette = 1=#E8705F
 palette = 2=#879A39
 palette = 3=#D0A215
 palette = 4=#4385BE
@@ -7,7 +7,7 @@ palette = 5=#CE5D97
 palette = 6=#3AA99F
 palette = 7=#CECDC3
 palette = 8=#878580
-palette = 9=#E8705F
+palette = 9=#F89A8A
 palette = 10=#A0AF54
 palette = 11=#DFB431
 palette = 12=#66A0C8
@@ -15,8 +15,8 @@ palette = 13=#E47DA8
 palette = 14=#5ABDAC
 palette = 15=#FFFCF0
 background = #100F0F
-foreground = #E6E4D9
+foreground = #FFFCF0
 cursor-color = #5ABDAC
 cursor-text = #100F0F
-selection-background = #143F3C
-selection-foreground = #E6E4D9
+selection-background = #1C6C66
+selection-foreground = #FFFCF0

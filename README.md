@@ -4,11 +4,11 @@ Light and dark [Flexoki](https://stephango.com/flexoki) palettes for [Rex](https
 
 ## Light preview
 
-![Light terminal: a warm gray user message on paper above an unboxed reply](preview/light.png)
+![On paper: a gray user message, an unboxed reply, a quiet finished tool and a gold running tool](preview/light.png)
 
 ## Dark preview
 
-![Dark terminal: a charcoal user message on ink above an unboxed reply](preview/dark.png)
+![On ink: a gray user message, an unboxed reply and finished tool, and an olive running tool](preview/dark.png)
 
 Both previews show a sample pi conversation rendered from Rex's terminal capture, not its window chrome.
 
@@ -36,9 +36,17 @@ For regular use, run `make install-pi`. It copies the JSON files into `$PI_CODIN
 
 ## Design
 
-- **Conversation:** the user band uses Flexoki base-200 on paper and base-800 on ink. Ordinary assistant text has no colored panel.
-- **Tools:** successful output uses a quiet neutral surface. An error gets a red-tinted surface; a successful command doesn't turn a paragraph green.
+- **Conversation:** the user band uses Flexoki base-400 on paper and base-700 on ink. Ordinary assistant text has no colored panel.
+- **Tools:** running tools use gold on paper and olive on ink. The band disappears or fades to a quiet neutral when the tool finishes. Errors keep their own red-tinted surface.
 - **Terminal:** selections get a cyan tint rather than the neutral user band. Bright ANSI colors stay distinct from their normal counterparts. Programs that paint their own backgrounds can override these choices.
+
+## Contrast and state cues
+
+`make check` measures the shipped sRGB values. Markdown, syntax, and tool text must reach 4.5:1 on the message and tool surfaces, including selected rows. Running tool blocks must differ from both the canvas and completed output by at least 3:1. The selected terminal range must also differ from the canvas by at least 3:1.
+
+Text that can appear on a colored band stays close to ink or paper. The cursor, editor borders, and terminal ANSI colors can use stronger accents because they do not have to work on every band.
+
+A palette cannot add speaker labels or announce a tool's state to a screen reader. Those cues belong to the application. The checks cover palette pairs, not full accessibility conformance or arbitrary colors printed by terminal programs.
 
 ## Palette sources and credits
 

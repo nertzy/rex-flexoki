@@ -25,20 +25,43 @@ end
   pi = JSON.parse(File.read("pi/#{name}.json"))
   raise "#{name}: wrong identity" unless pi.fetch("name") == name && pi.fetch("appearance") == mode
   vars = pi.fetch("vars")
-  colors = pi.fetch("colors").transform_values { |v| vars.fetch(v) }
+  colors = pi.fetch("colors").transform_values { |v| v.start_with?("#") ? v : vars.fetch(v) }
   (colors.values + settings.values).each { |rgb| luminance(rgb) }
   canvas = settings.fetch("background")
   raise "#{name}: palettes disagree" unless canvas == vars.fetch("canvas") && settings.fetch("foreground") == colors.fetch("text")
   prompt = colors.fetch("userMessageBg")
-  pairs = [
-    [colors.fetch("userMessageText"), prompt, 7],
-    [colors.fetch("dim"), canvas, 4.5],
-    [colors.fetch("toolOutput"), colors.fetch("toolErrorBg"), 4.5],
-    [settings.fetch("selection-foreground"), settings.fetch("selection-background"), 4.5],
-    [canvas, prompt, 1.5]
-  ]
-  pairs.each do |a, b, floor|
-    raise "#{name}: #{a} on #{b} below #{floor}:1" if contrast(a, b) < floor
+  check = lambda do |role, foreground, background, floor|
+    ratio = contrast(foreground, background)
+    raise "%s: %s (%s on %s) %.2f:1, need %s:1" % [name, role, foreground, background, ratio, floor] if ratio < floor
   end
-  puts "%s: prompt/canvas %.2f:1, text/prompt %.2f:1" % [name, contrast(prompt, canvas), contrast(colors.fetch("userMessageText"), prompt)]
+
+  check.call("user band", prompt, canvas, 2)
+  check.call("user text", colors.fetch("userMessageText"), prompt, 7)
+  pending = colors.fetch("toolPendingBg")
+  check.call("running on canvas", pending, canvas, 3)
+  check.call("running vs finished", pending, colors.fetch("toolSuccessBg"), 3)
+  check.call("pi selected row", colors.fetch("selectedBg"), canvas, 3)
+  check.call("search match", colors.fetch("searchMatchBg"), canvas, 3)
+  check.call("search text", colors.fetch("searchMatchText"), colors.fetch("searchMatchBg"), 4.5)
+
+  # These text roles can travel with Markdown, tool output, or selected history rows.
+  surfaces = %w[userMessageBg customMessageBg selectedBg toolPendingBg toolSuccessBg toolErrorBg]
+  foregrounds = %w[text muted dim accent warning error success toolTitle toolOutput customMessageLabel
+                   mdLink mdLinkUrl mdCode mdHeading mdQuote mdListBullet toolDiffAdded toolDiffRemoved toolDiffContext]
+  foregrounds += colors.keys.grep(/\Asyntax/)
+  foregrounds.each do |fg|
+    surfaces.each { |bg| check.call("#{fg}/#{bg}", colors.fetch(fg), colors.fetch(bg), 4.5) }
+  end
+  check.call("selected range", settings.fetch("selection-background"), canvas, 3)
+  check.call("selected text", settings.fetch("selection-foreground"), settings.fetch("selection-background"), 4.5)
+  check.call("cursor", settings.fetch("cursor-color"), canvas, 3)
+  check.call("cursor text", settings.fetch("cursor-text"), settings.fetch("cursor-color"), 4.5)
+  # Black and white slots double as background colors. Check the chromatic ANSI pairs.
+  (1..6).each do |i|
+    normal, bright = [i, i + 8].map { |slot| slots.to_h.fetch(slot.to_s) }
+    raise "#{name}: ANSI #{i} and #{i + 8} are identical" if normal == bright
+    [normal, bright].each { |rgb| check.call("ANSI #{i}/#{i + 8}", rgb, canvas, 4.5) }
+  end
+  puts "%s: running/canvas %.2f:1, running/finished %.2f:1, user text/band %.2f:1" %
+    [name, contrast(pending, canvas), contrast(pending, colors.fetch("toolSuccessBg")), contrast(colors.fetch("userMessageText"), prompt)]
 end
