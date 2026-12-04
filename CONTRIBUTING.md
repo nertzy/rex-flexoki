@@ -1,0 +1,5 @@
+# Contributing
+
+Run `make check` with Ruby 3 or later and run `markdownlint-cli2 '**/*.md'` on documentation changes. For a palette change, compare light and dark conversations in Rex with a user message, a reply, and tool output. Use a sample conversation free of personal information.
+
+Use [issues](https://github.com/nertzy/rex-flexoki/issues) for bugs and proposals. For a vulnerability, follow [the security policy](SECURITY.md).
