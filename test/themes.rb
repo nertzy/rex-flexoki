@@ -35,7 +35,11 @@ end
     raise "%s: %s (%s on %s) %.2f:1, need %s:1" % [name, role, foreground, background, ratio, floor] if ratio < floor
   end
 
-  check.call("user band", prompt, canvas, 2)
+  if mode == "light"
+    raise "#{name}: expected a faint paper tint" unless (1.15..1.35).cover?(contrast(prompt, canvas))
+  else
+    check.call("user band", prompt, canvas, 2)
+  end
   check.call("user text", colors.fetch("userMessageText"), prompt, 7)
   pending = colors.fetch("toolPendingBg")
   check.call("running on canvas", pending, canvas, 3)

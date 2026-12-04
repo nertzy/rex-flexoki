@@ -36,7 +36,7 @@ For regular use, run `make install-pi`. It copies the JSON files into `$PI_CODIN
 
 ## Design
 
-- **Conversation:** the user band uses a warm gray close to Flexoki base-300 on paper and base-700 on ink. Ordinary assistant text has no colored panel.
+- **Conversation:** the user band uses a faint Flexoki base-100 tint on paper and base-700 on ink. Ordinary assistant text has no colored panel.
 - **Tools:** running tools use a neutral band in both appearances. A finished tool recedes to pale green on paper or near-black green on ink. Errors keep their own red-tinted surface.
 - **Terminal:** selections get a cyan tint rather than the neutral user band. Bright ANSI colors stay distinct from their normal counterparts. Programs that paint their own backgrounds can override these choices.
 
