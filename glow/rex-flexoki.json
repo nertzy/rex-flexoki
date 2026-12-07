@@ -18,8 +18,8 @@
   "link": { "color": "4", "underline": true },
   "link_text": { "color": "4", "underline": true },
   "image_text": { "format": "Image: {{.text}} → " },
-  "code": { "color": "6" },
-  "code_block": { "indent": 2 },
+  "code": { "color": "11" },
+  "code_block": { "indent": 2, "color": "14" },
   "table": { "center_separator": "┼", "column_separator": "│", "row_separator": "─" },
   "definition_term": { "bold": true },
   "definition_description": { "block_prefix": "\n: " }

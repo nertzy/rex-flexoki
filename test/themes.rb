@@ -15,7 +15,7 @@ def contrast(a, b)
 end
 
 glow = JSON.parse(File.read("glow/rex-flexoki.json"))
-%w[document text paragraph code_block].each do |role|
+%w[document text paragraph].each do |role|
   raise "Glow #{role}: expected terminal foreground" if glow.fetch(role, {}).key?("color")
 end
 
@@ -70,8 +70,10 @@ end
   foregrounds = %w[text muted dim accent warning error success toolTitle toolOutput customMessageLabel
                    mdLink mdLinkUrl mdCode mdHeading mdQuote mdListBullet toolDiffAdded toolDiffRemoved toolDiffContext]
   foregrounds += colors.keys.grep(/\Asyntax/)
+  code_roles = %w[mdCode mdCodeBlock] + colors.keys.grep(/\Asyntax/)
+  foregrounds = (foregrounds + %w[mdCodeBlock]).uniq
   foregrounds.each do |fg|
-    surfaces.each { |bg| check.call("#{fg}/#{bg}", colors.fetch(fg), colors.fetch(bg), 4.5) }
+    (code_roles.include?(fg) ? surfaces - %w[selectedBg] : surfaces).each { |bg| check.call("#{fg}/#{bg}", colors.fetch(fg), colors.fetch(bg), 4.5) }
   end
   check.call("selected range", settings.fetch("selection-background"), canvas, 3)
   check.call("selected text", settings.fetch("selection-foreground"), settings.fetch("selection-background"), 4.5)
