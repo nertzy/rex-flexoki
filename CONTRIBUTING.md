@@ -1,6 +1,8 @@
 # Contributing
 
-Run `make check` with Ruby 3 or later and run `markdownlint-cli2 '**/*.md'` on documentation changes. With Glow installed, `make check` also renders a Markdown sample with each shipped stylesheet.
+Run `make check` with Ruby 3 or later and run `markdownlint-cli2 '**/*.md'` on documentation changes.
+
+With Glow installed, `make check` also renders a Markdown sample with each shipped stylesheet. CI installs Glow and runs `make check-glow` explicitly so a missing renderer fails the job.
 
 For a palette change, compare light and dark conversations in Rex with a user message, a reply, and tool output. Use a sample conversation free of personal information.
 
