@@ -19,6 +19,8 @@ glow = JSON.parse(File.read("glow/rex-flexoki.json"))
   raise "Glow #{role}: expected terminal foreground" if glow.fetch(role, {}).key?("color")
 end
 
+raise 'Glow links should use ANSI cyan' unless %w[link link_text].all? { |key| glow.fetch(key).fetch("color") == "6" }
+
 %w[light dark].each do |mode|
   name = "rex-flexoki-#{mode}"
   terminal = File.readlines("rex/#{name}", chomp: true).map { |line| line.split(" = ", 2) }
@@ -33,7 +35,21 @@ end
   colors = pi.fetch("colors").transform_values { |v| v.start_with?("#") ? v : vars.fetch(v) }
   (colors.values + settings.values).each { |rgb| luminance(rgb) }
   canvas = settings.fetch("background")
-  raise "#{name}: palettes disagree" unless canvas == vars.fetch("canvas") && settings.fetch("foreground") == colors.fetch("text")
+  raise "#{name}: palettes disagree" unless canvas == vars.fetch("bg") && settings.fetch("foreground") == colors.fetch("text")
+  # Pin resolved colors, not aliases: swapping two swatches can still pass a contrast check.
+  # Each pair is the nearest readable shade of Flexoki's recommended hue on the code bands.
+  code_swatches = {
+    "syntaxKeyword" => %w[#536907 #BEC97E], "syntaxFunction" => %w[#9D4310 #F9AE77],
+    "syntaxVariable" => %w[#205EA6 #92BFDB], "syntaxString" => %w[#1C6C66 #87D3C3],
+    "syntaxNumber" => %w[#5E409D #C4B9E0], "syntaxType" => %w[#664D01 #DFB431]
+  }
+  code_swatches.each do |role, (light, dark)|
+    expected = mode == "light" ? light : dark
+    raise "#{name}: expected #{role} to use #{expected}" unless colors.fetch(role) == expected
+  end
+  roles = { "border" => "ui", "borderAccent" => "cy", "customMessageBg" => "bg-2",
+            "mdLink" => "row-cy", "warning" => "row-or", "error" => "row-re", "success" => "row-gr" }
+  raise "#{name}: expected Flexoki UI roles" unless pi.fetch("colors").slice(*roles.keys) == roles
   prompt = colors.fetch("userMessageBg")
   check = lambda do |role, foreground, background, floor|
     ratio = contrast(foreground, background)
@@ -53,10 +69,14 @@ end
     "text" => "mdCodeBlock", "comment" => "syntaxComment", "keyword" => "syntaxKeyword",
     "keyword_type" => "syntaxType", "operator" => "syntaxOperator", "punctuation" => "syntaxPunctuation",
     "name" => "syntaxVariable", "name_builtin" => "syntaxFunction", "name_function" => "syntaxFunction",
-    "name_tag" => "syntaxType", "name_attribute" => "syntaxType", "name_class" => "syntaxType",
-    "name_constant" => "syntaxType", "literal_string" => "syntaxString", "literal_number" => "syntaxNumber"
+    "name_tag" => "syntaxVariable", "name_attribute" => "syntaxVariable", "name_class" => "syntaxType",
+    "literal_string" => "syntaxString", "literal_number" => "syntaxNumber"
   }
   expected = syntax_roles.transform_values { |pi_role| { "color" => colors.fetch(pi_role) } }
+  # Glow exposes these token kinds separately; pi does not.
+  expected["name_decorator"] = { "color" => vars.fetch("ma") }
+  expected["name_constant"] = { "color" => mode == "light" ? "#8E6B01" : "#D0A215" }
+  expected["error"] = expected["keyword_namespace"] = { "color" => mode == "light" ? "#AF3029" : "#E8705F" }
   raise "#{name}: Glow syntax must match the pi roles" unless chroma == expected
   chroma.each { |token, style| check.call("Glow #{token}", style.fetch("color"), canvas, 4.5) }
 
@@ -87,12 +107,14 @@ end
                    mdLink mdLinkUrl mdCode mdCodeBlock mdCodeBlockBorder mdHeading mdQuote mdListBullet toolDiffAdded toolDiffRemoved toolDiffContext]
   foregrounds += colors.keys.grep(/\Asyntax/)
   foregrounds.each do |fg|
+    check.call("#{fg}/canvas", colors.fetch(fg), canvas, 4.5)
     surfaces.each { |bg| check.call("#{fg}/#{bg}", colors.fetch(fg), colors.fetch(bg), 4.5) }
   end
   check.call("selected range", settings.fetch("selection-background"), canvas, 3)
   check.call("selected text", settings.fetch("selection-foreground"), settings.fetch("selection-background"), 4.5)
   check.call("cursor", settings.fetch("cursor-color"), canvas, 3)
   check.call("cursor text", settings.fetch("cursor-text"), settings.fetch("cursor-color"), 4.5)
+  check.call("ANSI gray text", slots.to_h.fetch("8"), canvas, 4.5)
   # Black and white slots double as background colors. Check the chromatic ANSI pairs.
   (1..6).each do |i|
     normal, bright = [i, i + 8].map { |slot| slots.to_h.fetch(slot.to_s) }
