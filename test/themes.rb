@@ -46,6 +46,20 @@ end
     check.call("Glow #{role}", slots.to_h.fetch(style.fetch("color")), canvas, 4.5) if style.key?("color")
   end
 
+  highlighted = JSON.parse(File.read("glow/#{name}.json"))
+  chroma = highlighted.fetch("code_block").delete("chroma") { raise "#{name}: missing Glow syntax colors" }
+  raise "#{name}: only fenced syntax should differ from the terminal style" unless highlighted == glow
+  syntax_roles = {
+    "text" => "mdCodeBlock", "comment" => "syntaxComment", "keyword" => "syntaxKeyword",
+    "keyword_type" => "syntaxType", "operator" => "syntaxOperator", "punctuation" => "syntaxPunctuation",
+    "name" => "syntaxVariable", "name_builtin" => "syntaxFunction", "name_function" => "syntaxFunction",
+    "name_tag" => "syntaxType", "name_attribute" => "syntaxType", "name_class" => "syntaxType",
+    "name_constant" => "syntaxType", "literal_string" => "syntaxString", "literal_number" => "syntaxNumber"
+  }
+  expected = syntax_roles.transform_values { |pi_role| { "color" => colors.fetch(pi_role) } }
+  raise "#{name}: Glow syntax must match the pi roles" unless chroma == expected
+  chroma.each { |token, style| check.call("Glow #{token}", style.fetch("color"), canvas, 4.5) }
+
   if mode == "light"
     raise "#{name}: expected a faint paper tint" unless (1.15..1.35).cover?(contrast(prompt, canvas))
   else
@@ -61,19 +75,19 @@ end
   tool_fills.each do |fill|
     raise "#{name}: expected a faint tool tint for #{fill}" unless (1.1..1.35).cover?(contrast(fill, canvas))
   end
-  check.call("pi selected row", colors.fetch("selectedBg"), canvas, 3)
+  # The selector already has a cursor; its fill only reinforces that cue.
+  row_tint = contrast(colors.fetch("selectedBg"), canvas)
+  raise "#{name}: expected a faint pi selection tint" unless (1.1..1.4).cover?(row_tint)
   check.call("search match", colors.fetch("searchMatchBg"), canvas, 3)
   check.call("search text", colors.fetch("searchMatchText"), colors.fetch("searchMatchBg"), 4.5)
 
   # These text roles can travel with Markdown, tool output, or selected history rows.
   surfaces = %w[userMessageBg customMessageBg selectedBg toolPendingBg toolSuccessBg toolErrorBg]
   foregrounds = %w[text muted dim accent warning error success toolTitle toolOutput customMessageLabel
-                   mdLink mdLinkUrl mdCode mdHeading mdQuote mdListBullet toolDiffAdded toolDiffRemoved toolDiffContext]
+                   mdLink mdLinkUrl mdCode mdCodeBlock mdCodeBlockBorder mdHeading mdQuote mdListBullet toolDiffAdded toolDiffRemoved toolDiffContext]
   foregrounds += colors.keys.grep(/\Asyntax/)
-  code_roles = %w[mdCode mdCodeBlock] + colors.keys.grep(/\Asyntax/)
-  foregrounds = (foregrounds + %w[mdCodeBlock]).uniq
   foregrounds.each do |fg|
-    (code_roles.include?(fg) ? surfaces - %w[selectedBg] : surfaces).each { |bg| check.call("#{fg}/#{bg}", colors.fetch(fg), colors.fetch(bg), 4.5) }
+    surfaces.each { |bg| check.call("#{fg}/#{bg}", colors.fetch(fg), colors.fetch(bg), 4.5) }
   end
   check.call("selected range", settings.fetch("selection-background"), canvas, 3)
   check.call("selected text", settings.fetch("selection-foreground"), settings.fetch("selection-background"), 4.5)

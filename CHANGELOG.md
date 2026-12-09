@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Added a Glow Markdown theme that follows the active Rex palette.
+- Added a Glow Markdown theme that follows the active Rex palette, plus light and dark styles that highlight language-tagged code blocks.
 - Colored inline code amber and code blocks teal in Glow, and gave pi code and syntax highlighting readable Flexoki accents in both modes.
 - Changed in-progress pi tool blocks to yellow and matched the brightness of running, finished, and failed blocks within each theme.
 

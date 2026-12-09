@@ -26,21 +26,31 @@ In **Settings > Themes**, choose **rex-flexoki-light** for Light Mode and **rex-
 
 ## Read Markdown in a Rex pane
 
-Use [rex-flexoki for Glow](glow/rex-flexoki.json) instead of Glow's automatic style, which can pick dark-mode colors on paper. The same file works on paper and ink: body text and fenced code use Rex's foreground, links use underlined blue, and inline code uses cyan.
+For syntax highlighting, choose the [paper style](glow/rex-flexoki-light.json) or the [ink style](glow/rex-flexoki-dark.json) to match the terminal background. Tag fenced blocks with their language (for example, `ruby`, `sh`, or `json`). Glow uses the same syntax colors as pi, rounded to the colors its renderer supports.
 
-From this checkout, render a file directly:
-
-```sh
-glow -s ./glow/rex-flexoki.json README.md
-```
-
-Or open an interactive preview beside your terminal. Scroll in Glow and press `q` to quit:
+From this checkout, render a file on paper:
 
 ```sh
-rex split -c "$PWD" --focus=false -- glow --tui -s "$PWD/glow/rex-flexoki.json" CONTRIBUTING.md
+glow -s ./glow/rex-flexoki-light.json README.md
 ```
 
-Neither command changes your default. To use the theme everywhere, run `glow config` and set `style` to the absolute path of `rex-flexoki.json`.
+To open an interactive preview on ink, run:
+
+```sh
+rex split -c "$PWD" --focus=false -- glow --tui -s "$PWD/glow/rex-flexoki-dark.json" README.md
+```
+
+Press `q` to quit. Neither command changes your default.
+
+For md-pane on macOS, point `MD_PANE_GLOW_STYLE` at the pair from this checkout:
+
+```sh
+export MD_PANE_GLOW_STYLE="$PWD/glow/rex-flexoki-{appearance}.json"
+```
+
+md-pane substitutes `light` or `dark` when it starts Glow. If macOS changes appearance, send `SIGWINCH` to the `md-pane-glow` wrapper to reload the matching file. The pattern is an md-pane setting; use a concrete file with Glow's `-s` flag.
+
+For one style that follows the terminal palette without syntax highlighting, use [rex-flexoki.json](glow/rex-flexoki.json). Body text uses the terminal foreground, links use underlined blue, inline code uses amber, and fenced blocks use teal. To use it everywhere, run `glow config` and set `style` to the file's absolute path.
 
 ## Match pi to Rex
 
@@ -56,6 +66,7 @@ For regular use, run `make install-pi`. It copies the JSON files into `$PI_CODIN
 
 - **Conversation:** the user band uses a faint Flexoki base-100 tint on paper and base-700 on ink. Ordinary assistant text has no colored panel.
 - **Tools:** yellow means running, green means finished, and red means failed. Within each theme, the fills have similar brightness so that no state dominates.
+- **Pi selection:** a faint cyan tint reinforces the `›` marker in lists. Code and ordinary text both remain readable on the selected row.
 - **Terminal:** selections get a cyan tint rather than the neutral user band. Bright ANSI colors stay distinct from their normal counterparts. Programs that paint their own backgrounds can override these choices.
 
 ## Contrast and state cues
