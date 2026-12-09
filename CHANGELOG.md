@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Replaced the Ruby dependency for importing and checking themes with Bash and jq.
 - Added a Glow Markdown theme that follows the active Rex palette, plus light and dark styles that highlight language-tagged code blocks.
 - Colored inline code amber and code blocks teal in Glow, and gave pi code and syntax highlighting readable Flexoki accents in both modes.
 - Aligned syntax, links, warnings, and interface borders with Flexoki's suggested mappings; adjusted shades for readable text on message and selection backgrounds.

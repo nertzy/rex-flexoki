@@ -1,6 +1,6 @@
 # Contributing
 
-Run `make check` with Ruby 3 or later and run `markdownlint-cli2 '**/*.md'` on documentation changes.
+Run `make check` with Bash and jq installed. On documentation changes, run `markdownlint-cli2 '**/*.md'`.
 
 With Glow installed, `make check` also renders a Markdown sample with each shipped stylesheet. CI installs Glow and runs `make check-glow` explicitly so a missing renderer fails the job.
 

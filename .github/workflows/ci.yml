@@ -34,7 +34,7 @@ jobs:
         with:
           persist-credentials: false
       - run: brew install glow
-      - run: make check-themes check-glow
+      - run: make check-themes check-import check-glow
         # The renderer check must ignore interactive Glow defaults.
         env:
           GLOW_PAGER: "true"
