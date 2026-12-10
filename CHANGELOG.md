@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Moved Glow’s light and dark styles to canonical Flexoki 600/400 accents with readable `tx-2` grays for quotes, rules, strikethrough, comments, and punctuation, and updated the ANSI-only Glow style to use primary normal slots (`3`, `6`) and gray (`8`).
+- Added blank-line spacing between Glow list and task items and horizontal cell padding in Glow tables.
 - Matched Rex’s normal and bright ANSI accent colors exactly to Ghostty’s Flexoki palettes.
 - Switched terminal drag selection to Flexoki’s iTerm2 grays so selected text stands out on message and tool backgrounds.
 - Harmonized dark pi tool-card backgrounds to Flexoki’s 950 tint family (`#241E08`, `#1A220C`, `#301816`) so they sit below the user-message band and match light mode’s 50-level tints.
