@@ -53,16 +53,25 @@ def check_pi($p; $c):
    "thinkingHigh", "thinkingXhigh", "thinkingMax", "bashMode" | . as $role
    | require($c | has($role); "missing pi role \($role)"));
 
-def check_terminal($canvas):
+def check_terminal($canvas; $c):
   floor_ratio("default terminal text"; rex("foreground"); $canvas; 4.5),
   floor_ratio("selected range"; rex("selection-background"); $canvas; 3),
+  (("userMessageBg", "toolPendingBg", "toolSuccessBg", "toolErrorBg") as $surface
+   | floor_ratio("drag selection on \($surface)"; rex("selection-background"); $c[$surface]; 3)),
   floor_ratio("selected text"; rex("selection-foreground"); rex("selection-background"); 4.5),
   floor_ratio("cursor"; rex("cursor-color"); $canvas; 3),
   floor_ratio("cursor text"; rex("cursor-text"); rex("cursor-color"); 4.5),
-  floor_ratio("ANSI 8 gray text"; rex(8); $canvas; 4.5),
+  # Normal white doubles as text; bright black is the gray used for comments.
+  ((7, 8) as $i | floor_ratio("ANSI \($i) neutral text"; rex($i); $canvas; 4.5)),
+  require((rex(8)|luminance) < (rex(7)|luminance); "ANSI gray (8) must be darker than white (7)"),
+  floor_ratio("black on bright white"; rex(0); rex(15); 7),
   (range(1; 7) as $i | ($i + 8) as $bright
-   | require((rex($i)|ascii_downcase) != (rex($bright)|ascii_downcase); "ANSI \($i) and \($bright) are identical"),
-     (($i, $bright) as $slot | floor_ratio("ANSI \($slot)"; rex($slot); $canvas; 4.5)));
+   # Ghostty Flexoki uses the bright bank for secondary inks in both modes.
+   | require(contrast(rex($i); $canvas) > contrast(rex($bright); $canvas);
+             "ANSI \($bright) must be quieter than \($i) on the canvas"),
+     (($i, $bright) as $slot
+      | floor_ratio("ANSI \($slot) text"; rex($slot); $canvas; 4.5),
+        floor_ratio("label on ANSI \($slot) background"; rex(shade(15; 0)); rex($slot); 4.5)));
 
 def expected_chroma($vars; $c):
   {text:"mdCodeBlock", comment:"syntaxComment", keyword:"syntaxKeyword", keyword_type:"syntaxType",
@@ -123,7 +132,7 @@ def check_surfaces($c; $canvas):
 | ($p.vars | object_at("pi vars")) as $vars
 | ($p.colors | object_at("pi colors") | resolve_colors($vars)) as $c
 | rex("background") as $canvas
-| check_pi($p; $c), check_terminal($canvas), check_glow($g; $h; expected_chroma($vars; $c); $canvas), check_surfaces($c; $canvas),
+| check_pi($p; $c), check_terminal($canvas; $c), check_glow($g; $h; expected_chroma($vars; $c); $canvas), check_surfaces($c; $canvas),
   "\($name): running/canvas \(contrast($c.toolPendingBg; $canvas)|rounded):1, " +
   "running/finished \(contrast($c.toolPendingBg; $c.toolSuccessBg)|rounded):1, " +
   "user text/band \(contrast($c.userMessageText; $c.userMessageBg)|rounded):1"
