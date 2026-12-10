@@ -4,13 +4,13 @@ Light and dark [Flexoki](https://stephango.com/flexoki) palettes for [Rex](https
 
 ## Light preview
 
-![Light theme: a user message, a highlighted TypeScript reply, and running, successful, and failed link checks](preview/light.png)
+![Light theme: ANSI diff and status labels, a selected phrase, and a pi conversation on paper](preview/light.png)
 
 ## Dark preview
 
-![Dark theme: the same TypeScript reply and link checks on a black background](preview/dark.png)
+![Dark theme: the same ANSI inks, selection, and pi tool states on black](preview/dark.png)
 
-Each preview combines consecutive Rex terminal captures so you can compare a running command with its result.
+The previews show indexed terminal colors above a pi conversation. The selected phrase illustrates Rex’s drag-selection colors. [Regenerate the screenshots](CONTRIBUTING.md#regenerate-the-screenshots) after changing a palette.
 
 ## Install in Rex
 
@@ -71,7 +71,26 @@ The themes follow [Flexoki's semantic mappings](https://stephango.com/flexoki#ma
 - **Conversation:** the user band is base-100 on paper and base-900 on black. Ordinary replies have no colored panel.
 - **Tools:** yellow means running, green means finished, and red means failed. Within each theme, the fills have similar brightness so that no state dominates.
 - **Pi selection:** a faint cyan tint reinforces the `›` marker in lists. Code and ordinary text both remain readable on the selected row.
-- **Terminal:** selections get a cyan tint rather than the neutral user band. Bright ANSI colors stay distinct from their normal counterparts. Programs that paint their own backgrounds can override these choices.
+- **Terminal:** drag selection uses warm grays from [Flexoki for iTerm2](https://github.com/kepano/flexoki/tree/8d723bac4a9ac46adfdf99d42155286977aac72a/iterm2): paper text on base-600 in light mode, black text on base-200 in dark mode. Ghostty and kitty use subtler neutral fills that are harder to see over a message band.
+
+### Terminal inks
+
+Rex follows Ghostty’s Flexoki palette: the six ANSI hues map to `re`, `gr`, `ye`, `bl`, `ma`, and `cy`. The normal bank is the stronger ink. The “bright” bank is the secondary ink: a lighter shade on paper, a darker one on black. Applications still decide what each slot means.
+
+The numbers below are named Flexoki shades, **normal → bright**. For example, light `re` uses red-600 for removed diff lines and red-500 when a program requests bright red.
+
+| ANSI hue | Light | Dark |
+| --- | --- | --- |
+| Red (`re`) | 600 → 500 | 200 → 300 |
+| Green (`gr`) | 800 → 700 | 400 → 500 |
+| Yellow (`ye`) | 800 → 700 | 400 → 600 |
+| Blue (`bl`) | 600 → 500 | 300 → 400 |
+| Magenta (`ma`) | 600 → 500 | 300 → 400 |
+| Cyan (`cy`) | 800 → 700 | 400 → 500 |
+
+Start with Ghostty’s shades and step within the same hue where contrast requires it. Normal white remains readable as text; bright black is a separate gray for comments.
+
+Use the default foreground for prose. Bright white on paper and black on the dark canvas match their backgrounds; reserve those inks for labels on colored cells.
 
 ## Contrast and state cues
 
@@ -79,9 +98,10 @@ The themes follow [Flexoki's semantic mappings](https://stephango.com/flexoki#ma
 
 - Code and ordinary text must reach 4.5:1 on the canvas, message and tool surfaces, and selected pi rows.
 - Tool fills stay within 1.05:1 contrast of one another so hue, not brightness, distinguishes state.
-- A terminal selection must differ from the canvas by at least 3:1.
+- ANSI accents and gray text must reach 4.5:1 on the terminal canvas. Status labels must meet the same floor on accent backgrounds.
+- A terminal selection must differ from the canvas, user band, and tool fills by at least 3:1. Selected text must reach 4.5:1 on its fill.
 
-Flexoki recommends base-200 for primary text on black. Rex and pi use the brighter base-100 in dark mode; Rex also uses it for text in a selected terminal range. Code and status text stay within their Flexoki hue when a message band needs more contrast.
+Flexoki recommends base-200 for primary text on black. Rex and pi use the brighter base-100 for ordinary text in dark mode. Code and status text stay within their Flexoki hue when a message band needs more contrast.
 
 A palette cannot add speaker labels or announce a tool's state to a screen reader. Those cues belong to the application. The checks cover palette pairs, not full accessibility conformance or arbitrary colors printed by terminal programs.
 
@@ -89,6 +109,6 @@ A palette cannot add speaker labels or announce a tool's state to a screen reade
 
 The colors come from [Steph Ango's Flexoki palette](https://github.com/kepano/flexoki/blob/8d723bac4a9ac46adfdf99d42155286977aac72a/css/flexoki.css), under the [MIT license](LICENSE). The tool fills match the relative luminance of Flexoki yellow-50 on paper and yellow-950 on black. The message bands and tool-state fills are specific to this project.
 
-We compared against the [Flexoki themes bundled with cmux](https://github.com/manaflow-ai/cmux/tree/main/Resources/ghostty/themes). Those files are not vendored here. The files in `rex/` use the Ghostty palette format that Rex imports.
+The terminal reference is the Flexoki pair shipped by Ghostty ([light](https://github.com/mbadolato/iTerm2-Color-Schemes/blob/9ad0646b877dbc8162360d2d2be45feba568262e/ghostty/Flexoki%20Light), [dark](https://github.com/mbadolato/iTerm2-Color-Schemes/blob/9ad0646b877dbc8162360d2d2be45feba568262e/ghostty/Flexoki%20Dark)). The files in `rex/` use the Ghostty palette format that Rex imports.
 
 See [Contributing](CONTRIBUTING.md) to check a change.
