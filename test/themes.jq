@@ -102,8 +102,7 @@ def check_surfaces($c; $canvas):
   | (["mdCode", "mdCodeBlock", "mdCodeBlockBorder"] + ($c | keys | map(select(startswith("syntax"))))) as $code
   | ["text", "muted", "dim", "accent", "warning", "error", "success", "toolTitle", "toolOutput", "customMessageLabel",
      "mdLink", "mdLinkUrl", "mdHeading", "mdQuote", "mdListBullet", "toolDiffAdded", "toolDiffRemoved", "toolDiffContext"] as $text
-  | (if $mode == "light" then band("userMessageBg/canvas"; $c.userMessageBg; $canvas; 1.15; 1.35)
-     else floor_ratio("userMessageBg/canvas"; $c.userMessageBg; $canvas; 2) end),
+  | band("userMessageBg/canvas"; $c.userMessageBg; $canvas; 1.15; 1.35),
     floor_ratio("userMessageText/userMessageBg"; $c.userMessageText; $c.userMessageBg; 7),
     ($tools[] as $role | band("\($role)/canvas"; $c[$role]; $canvas; 1.1; 1.35)),
     (range(0; $tools|length) as $i | $tools[$i] as $a | $tools[$i+1:][] as $b

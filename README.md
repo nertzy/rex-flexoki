@@ -68,7 +68,7 @@ The themes follow [Flexoki's semantic mappings](https://stephango.com/flexoki#ma
 
 - **Code:** keywords are green, functions orange, variables blue, strings cyan, and numbers purple. Glow also distinguishes constants in yellow and import keywords in red when the language lexer identifies them.
 - **Interface:** borders use Flexoki's neutral UI colors. Links and active controls use cyan; warning text is orange.
-- **Conversation:** the user band is base-100 on paper and a gray between base-700 and base-800 on black. Ordinary replies have no colored panel.
+- **Conversation:** the user band is base-100 on paper and base-900 on black. Ordinary replies have no colored panel.
 - **Tools:** yellow means running, green means finished, and red means failed. Within each theme, the fills have similar brightness so that no state dominates.
 - **Pi selection:** a faint cyan tint reinforces the `›` marker in lists. Code and ordinary text both remain readable on the selected row.
 - **Terminal:** selections get a cyan tint rather than the neutral user band. Bright ANSI colors stay distinct from their normal counterparts. Programs that paint their own backgrounds can override these choices.
