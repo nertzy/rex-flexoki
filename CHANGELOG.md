@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Muted the dark pi user-message background to Flexoki base-900 to match light mode’s base-100 band.
+
 ## 0.2.0 - 2026-12-09
 
 - Added a Glow style that follows the terminal palette and matching light and dark styles that highlight language-tagged code blocks. Inline code uses amber; unhighlighted fences use teal.
