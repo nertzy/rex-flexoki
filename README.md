@@ -75,20 +75,14 @@ The themes follow [Flexoki's semantic mappings](https://stephango.com/flexoki#ma
 
 ### Terminal inks
 
-Rex follows Ghostty’s Flexoki palette: the six ANSI hues map to `re`, `gr`, `ye`, `bl`, `ma`, and `cy`. The normal bank is the stronger ink. The “bright” bank is the secondary ink: a lighter shade on paper, a darker one on black. Applications still decide what each slot means.
+Rex matches the normal and bright **chromatic** ANSI slots in Ghostty’s Flexoki pair exactly. Red, green, yellow, blue, magenta, and cyan all use the same shade pairing:
 
-The numbers below are named Flexoki shades, **normal → bright**. For example, light `re` uses red-600 for removed diff lines and red-500 when a program requests bright red.
-
-| ANSI hue | Light | Dark |
+| Appearance | Normal ink | Bright ink |
 | --- | --- | --- |
-| Red (`re`) | 600 → 500 | 200 → 300 |
-| Green (`gr`) | 800 → 700 | 400 → 500 |
-| Yellow (`ye`) | 800 → 700 | 400 → 600 |
-| Blue (`bl`) | 600 → 500 | 300 → 400 |
-| Magenta (`ma`) | 600 → 500 | 300 → 400 |
-| Cyan (`cy`) | 800 → 700 | 400 → 500 |
+| Light (paper) | 600 | 400 |
+| Dark (black) | 400 | 600 |
 
-Start with Ghostty’s shades and step within the same hue where contrast requires it. Normal white remains readable as text; bright black is a separate gray for comments.
+“Bright” is the quieter ink in both appearances. Rex keeps its own neutral slots, default text, cyan cursor, and drag selection. Normal white and bright black remain distinct, readable grays.
 
 Use the default foreground for prose. Bright white on paper and black on the dark canvas match their backgrounds; reserve those inks for labels on colored cells.
 
@@ -96,10 +90,12 @@ Use the default foreground for prose. Bright white on paper and black on the dar
 
 `make check` measures the shipped sRGB values:
 
-- Code and ordinary text must reach 4.5:1 on the canvas, message and tool surfaces, and selected pi rows.
+- Pi code and ordinary text must reach 4.5:1 on the canvas, message and tool surfaces, and selected pi rows.
 - Tool fills stay within 1.05:1 contrast of one another so hue, not brightness, distinguishes state.
-- ANSI accents and gray text must reach 4.5:1 on the terminal canvas. Status labels must meet the same floor on accent backgrounds.
+- Default terminal text and the two gray text slots must reach 4.5:1 on the canvas.
 - A terminal selection must differ from the canvas, user band, and tool fills by at least 3:1. Selected text must reach 4.5:1 on its fill.
+
+ANSI accents are checked for exact agreement with Ghostty, not a minimum contrast. The weakest is bright yellow on paper (2.31:1). On black it is bright magenta (2.85:1). Glow’s indexed links and code inherit those terminal colors; its explicit syntax colors are checked separately.
 
 Flexoki recommends base-200 for primary text on black. Rex and pi use the brighter base-100 for ordinary text in dark mode. Code and status text stay within their Flexoki hue when a message band needs more contrast.
 

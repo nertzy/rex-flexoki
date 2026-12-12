@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Aligned Rex’s normal and bright ANSI inks with Ghostty’s Flexoki ordering while keeping shell output readable.
+- Matched Rex’s normal and bright ANSI accent colors exactly to Ghostty’s Flexoki palettes.
 - Switched terminal drag selection to Flexoki’s iTerm2 grays so selected text stands out on message and tool backgrounds.
 - Harmonized dark pi tool-card backgrounds to Flexoki’s 950 tint family (`#241E08`, `#1A220C`, `#301816`) so they sit below the user-message band and match light mode’s 50-level tints.
 - Muted the dark pi user-message background to Flexoki base-900 to match light mode’s base-100 band.
