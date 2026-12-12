@@ -87,7 +87,7 @@ A palette cannot add speaker labels or announce a tool's state to a screen reade
 
 ## Palette sources and credits
 
-The colors come from [Steph Ango's Flexoki palette](https://github.com/kepano/flexoki/blob/8d723bac4a9ac46adfdf99d42155286977aac72a/css/flexoki.css), under the [MIT license](LICENSE). The tool fills match the relative luminance of Flexoki yellow-50 on paper and green-900 on black. The message bands and tool-state fills are specific to this project.
+The colors come from [Steph Ango's Flexoki palette](https://github.com/kepano/flexoki/blob/8d723bac4a9ac46adfdf99d42155286977aac72a/css/flexoki.css), under the [MIT license](LICENSE). The tool fills match the relative luminance of Flexoki yellow-50 on paper and green-950 on black. The message bands and tool-state fills are specific to this project.
 
 We compared against the [Flexoki themes bundled with cmux](https://github.com/manaflow-ai/cmux/tree/main/Resources/ghostty/themes). Those files are not vendored here. The files in `rex/` use the Ghostty palette format that Rex imports.
 

@@ -104,7 +104,7 @@ def check_surfaces($c; $canvas):
      "mdLink", "mdLinkUrl", "mdHeading", "mdQuote", "mdListBullet", "toolDiffAdded", "toolDiffRemoved", "toolDiffContext"] as $text
   | band("userMessageBg/canvas"; $c.userMessageBg; $canvas; 1.15; 1.35),
     floor_ratio("userMessageText/userMessageBg"; $c.userMessageText; $c.userMessageBg; 7),
-    ($tools[] as $role | band("\($role)/canvas"; $c[$role]; $canvas; 1.1; 1.35)),
+    ($tools[] as $role | band("\($role)/canvas"; $c[$role]; $canvas; 1.1; 1.2)),
     (range(0; $tools|length) as $i | $tools[$i] as $a | $tools[$i+1:][] as $b
      | require(($c[$a]|ascii_downcase) != ($c[$b]|ascii_downcase); "\($a) and \($b) must have distinct colors"),
        band("\($a)/\($b)"; $c[$a]; $c[$b]; 1; 1.05)),
