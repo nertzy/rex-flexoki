@@ -18,10 +18,16 @@ style_of() {
   [[ $style =~ ^[0-9\;]+m$ ]] || return 1
   printf '%s\n' "$style"
 }
+fg_of() {
+  local style
+  style=$(style_of "$1") || return 1
+  [[ $style =~ (38;5;[0-9]+|38;2;[0-9]+;[0-9]+;[0-9]+) ]] || return 1
+  printf '%s\n' "${BASH_REMATCH[1]}"
+}
 fail() { echo "$name: $*" >&2; exit 1; }
 distinct() {
   local a b
-  a=$(style_of "$1") && b=$(style_of "$2") && [[ $a == 38\;* && $b == 38\;* && $a != "$b" ]] ||
+  a=$(fg_of "$1") && b=$(fg_of "$2") && [[ $a != "$b" ]] ||
     fail "expected distinct foregrounds for $1 and $2"
 }
 
@@ -32,6 +38,25 @@ for name in rex-flexoki rex-flexoki-light rex-flexoki-dark; do
 Ordinary prose.
 
 A [link](https://example.org) and `inline code`.
+
+> Quoted note.
+
+~~retired~~
+
+---
+
+- Paper
+- Ink
+
+- [ ] Draft
+- [x] Review
+
+1. First
+2. Next
+
+| Shade | Use |
+| ----- | --- |
+| Amber | Key |
 
 ```ruby
 def greet = "hello"
@@ -51,12 +76,21 @@ MD
   [[ $output == *https://example.org* ]] || fail 'expected link destination'
   style_of link >/dev/null || fail 'expected a styled link'
   style_of 'inline code' >/dev/null || fail 'expected styled inline code'
+  style_of Quoted >/dev/null || fail 'expected a styled quote'
+  style_of retired >/dev/null || fail 'expected styled strikethrough'
+  style_of '────────' >/dev/null || fail 'expected a styled rule'
   plain=$(printf '%s' "$output" | sed -E $'s/\033\\[[;0-9]*m//g')
+  gap=$'[[:blank:]]*\n[[:blank:]]*\n[[:blank:]]*'
+  [[ $plain =~ '• Paper'$gap'• Ink' ]] || fail 'expected a blank line between bullets'
+  [[ $plain =~ '[ ] Draft'$gap'[x] Review' ]] || fail 'expected a blank line between tasks'
+  [[ $plain == *'1. First'* && $plain == *'2. Next'* ]] || fail 'expected intact numbered markers'
+  [[ $plain == *'│  Use'* && $plain == *'│  Key'* ]] || fail 'expected padded table cells'
   for snippet in 'def greet = "hello"' "printf '%s\\n' \"ready\"" '{ "retries": 3 }'; do
     [[ $plain == *"$snippet"* ]] || fail "missing rendered code: $snippet"
   done
   if [[ $name != rex-flexoki ]]; then
+    distinct link 'inline code'
     distinct def '"hello"'; distinct printf "'%s\\n'"; distinct '"retries"' 3
   fi
-  echo "$name: Glow rendered prose, link, inline code and language fences"
+  echo "$name: Glow rendered prose, links, lists, tables and code"
 done
