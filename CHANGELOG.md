@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+## 0.3.0 - 2026-12-12
+
+- Restored distinct Flexoki hues on pi semantic text roles (links, diffs, accents, status text, and muted hierarchy) using 600/700 stops in light mode and 300 stops in dark mode while keeping 4.5:1 contrast across every message and tool surface.
 - Moved Glow’s light and dark styles to canonical Flexoki 600/400 accents with readable `tx-2` grays for quotes, rules, strikethrough, comments, and punctuation, and updated the ANSI-only Glow style to use primary normal slots (`3`, `6`) and gray (`8`).
 - Added blank-line spacing between Glow list and task items and horizontal cell padding in Glow tables.
 - Matched Rex’s normal and bright ANSI accent colors exactly to Ghostty’s Flexoki palettes.
