@@ -1,10 +1,14 @@
 PI_CODING_AGENT_DIR ?= $(HOME)/.pi/agent
 
-.PHONY: help install install-pi check check-themes check-glow check-import
+.PHONY: help previews install install-pi check check-themes check-glow check-import
 help:
 	@echo 'make install     Import both palettes into the open Rex Mac app.'
 	@echo 'make install-pi  Copy the optional pi themes to $(PI_CODING_AGENT_DIR)/themes.'
 	@echo 'make check       Check theme roles, terminal palettes and contrast.'
+	@echo 'make previews    Regenerate the light and dark screenshots.'
+
+previews: check-themes
+	@node script/previews.mjs
 
 install:
 	@bash script/import-rex.sh

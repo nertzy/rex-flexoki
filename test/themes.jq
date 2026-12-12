@@ -53,16 +53,26 @@ def check_pi($p; $c):
    "thinkingHigh", "thinkingXhigh", "thinkingMax", "bashMode" | . as $role
    | require($c | has($role); "missing pi role \($role)"));
 
-def check_terminal($canvas):
+def check_terminal($canvas; $c):
   floor_ratio("default terminal text"; rex("foreground"); $canvas; 4.5),
   floor_ratio("selected range"; rex("selection-background"); $canvas; 3),
+  (("userMessageBg", "toolPendingBg", "toolSuccessBg", "toolErrorBg") as $surface
+   | floor_ratio("drag selection on \($surface)"; rex("selection-background"); $c[$surface]; 3)),
   floor_ratio("selected text"; rex("selection-foreground"); rex("selection-background"); 4.5),
   floor_ratio("cursor"; rex("cursor-color"); $canvas; 3),
   floor_ratio("cursor text"; rex("cursor-text"); rex("cursor-color"); 4.5),
-  floor_ratio("ANSI 8 gray text"; rex(8); $canvas; 4.5),
-  (range(1; 7) as $i | ($i + 8) as $bright
-   | require((rex($i)|ascii_downcase) != (rex($bright)|ascii_downcase); "ANSI \($i) and \($bright) are identical"),
-     (($i, $bright) as $slot | floor_ratio("ANSI \($slot)"; rex($slot); $canvas; 4.5)));
+  # Normal white doubles as text; bright black is the gray used for comments.
+  ((7, 8) as $i | floor_ratio("ANSI \($i) neutral text"; rex($i); $canvas; 4.5)),
+  require((rex(8)|luminance) < (rex(7)|luminance); "ANSI gray (8) must be darker than white (7)"),
+  floor_ratio("black on bright white"; rex(0); rex(15); 7),
+  # Ghostty's Flexoki pair, in ANSI order: red, green, yellow, blue, magenta, cyan.
+  (["#AF3029", "#66800B", "#AD8301", "#205EA6", "#A02F6F", "#24837B"] as $ink600
+   | ["#D14D41", "#879A39", "#D0A215", "#4385BE", "#CE5D97", "#3AA99F"] as $ink400
+   | range(0; 6) as $i
+   | ({slot:($i + 1), ink:shade($ink600; $ink400)[$i]},
+      {slot:($i + 9), ink:shade($ink400; $ink600)[$i]}) as $ref
+   | require((rex($ref.slot)|ascii_upcase) == $ref.ink;
+             "ANSI \($ref.slot): expected Ghostty \($ref.ink), got \(rex($ref.slot))"));
 
 def expected_chroma($vars; $c):
   {text:"mdCodeBlock", comment:"syntaxComment", keyword:"syntaxKeyword", keyword_type:"syntaxType",
@@ -82,14 +92,17 @@ def check_chroma($expected; $canvas):
        floor_ratio("Glow chroma.\($e.key)"; $e.value; $canvas; 4.5));
 
 def check_glow($g; $h; $expected; $canvas):
-  (("document", "text", "paragraph") as $role
+  # These Glow roles follow Ghostty's exact terminal inks, including their contrast.
+  {link:"6", link_text:"6", code:"11", code_block:"14"} as $indexed
+  | (("document", "text", "paragraph") as $role
    | require(($g[$role] | has("color") | not); "Glow \($role): expected terminal foreground")),
-  (("link", "link_text") as $role | require($g[$role].color == "6"; "Glow \($role): expected ANSI cyan (6)")),
+  ($indexed | to_entries[] as $e
+   | require($g[$e.key].color == $e.value; "Glow \($e.key): expected ANSI \($e.value)")),
   ($g | to_entries[] | .key as $role | .value | object_at("Glow \($role)")
    | require(has("background_color") | not; "Glow \($role): expected terminal background"),
      (select(has("color")) | .color as $slot
       | if ($slot|type) == "string" and ($slot|test("\\A([0-9]|1[0-5])\\z"))
-        then floor_ratio("Glow \($role) ANSI \($slot)"; rex($slot); $canvas; 4.5)
+        then select($indexed | has($role) | not) | floor_ratio("Glow \($role) ANSI \($slot)"; rex($slot); $canvas; 4.5)
         else fail("Glow \($role): invalid ANSI slot \($slot|tojson)") end)),
   (($h | del(.code_block.chroma)) as $rest | (($rest + $g) | keys[]) as $role
    | require(($rest | has($role)) == ($g | has($role)) and $rest[$role] == $g[$role];
@@ -123,7 +136,8 @@ def check_surfaces($c; $canvas):
 | ($p.vars | object_at("pi vars")) as $vars
 | ($p.colors | object_at("pi colors") | resolve_colors($vars)) as $c
 | rex("background") as $canvas
-| check_pi($p; $c), check_terminal($canvas), check_glow($g; $h; expected_chroma($vars; $c); $canvas), check_surfaces($c; $canvas),
-  "\($name): running/canvas \(contrast($c.toolPendingBg; $canvas)|rounded):1, " +
+| check_pi($p; $c), check_terminal($canvas; $c), check_glow($g; $h; expected_chroma($vars; $c); $canvas), check_surfaces($c; $canvas),
+  "\($name): weakest ANSI accent/canvas \([range(1;7),range(9;15) | contrast(rex(.); $canvas)] | min | rounded):1, " +
+  "running/canvas \(contrast($c.toolPendingBg; $canvas)|rounded):1, " +
   "running/finished \(contrast($c.toolPendingBg; $c.toolSuccessBg)|rounded):1, " +
   "user text/band \(contrast($c.userMessageText; $c.userMessageBg)|rounded):1"
