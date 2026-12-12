@@ -43,7 +43,11 @@ def check_pi($p; $c):
     warning:"row-or", error:"row-re", success:"row-gr"} | to_entries[] as $e
    | require($p.colors[$e.key] == $e.value; "pi \($e.key): expected reference \($e.value)")),
   # Pin resolved colors, not aliases: swapping readable swatches must still fail.
-  ({syntaxKeyword:shade("#536907"; "#BEC97E"), syntaxFunction:shade("#9D4310"; "#F9AE77"),
+  ({accent:shade("#1C6C66"; "#5ABDAC"), success:shade("#536907"; "#A0AF54"),
+    warning:shade("#9D4310"; "#EC8B49"), error:shade("#AF3029"; "#E8705F"),
+    customMessageLabel:shade("#5E409D"; "#A699D0"),
+    muted:shade("#575653"; "#B7B5AC"), dim:shade("#575653"; "#B7B5AC"),
+    syntaxKeyword:shade("#536907"; "#BEC97E"), syntaxFunction:shade("#9D4310"; "#F9AE77"),
     syntaxVariable:shade("#205EA6"; "#92BFDB"), syntaxString:shade("#1C6C66"; "#87D3C3"),
     syntaxNumber:shade("#5E409D"; "#C4B9E0"), syntaxType:shade("#664D01"; "#DFB431")} | to_entries[] as $e
    | require($c[$e.key] == $e.value; "pi \($e.key): expected \($e.value), got \($c[$e.key])")),

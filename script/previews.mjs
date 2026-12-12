@@ -57,13 +57,25 @@ function conversationRows(pi) {
     '  const local = paths.filter(path => !path.includes("://"));', '  return local.slice(0, limit);', '}', '```'].join('\n');
   const assistant = new pi.AssistantMessageComponent({ role: 'assistant', content: [{ type: 'text', text }], stopReason: 'stop' });
   const bash = pi.createBashToolDefinition(root);
+  const edit = pi.createEditToolDefinition(root);
   function tool(command, output, partial, isError = false) {
     const card = new pi.ToolExecutionComponent('bash', 'sample', {command}, {}, bash, {requestRender() {}}, root);
     card.setArgsComplete();
     card.updateResult({ content: [{ type: 'text', text: output }], isError, durationMs: 300 }, partial);
     return card.render(width);
   }
+  const editCard = new pi.ToolExecutionComponent('edit', 'sample-edit', {path: 'links.ts'}, {}, edit, {requestRender() {}}, root);
+  editCard.setArgsComplete();
+  const diff = [
+    ' 1 function localLinks(paths: string[], limit = 12) {',
+    '     ...',
+    '-3   return local.slice(0, 8);',
+    '+3   return local.slice(0, limit);',
+    ' 4 }',
+  ].join('\n');
+  editCard.updateResult({ content: [{ type: 'text', text: 'Successfully replaced 1 block(s) in links.ts.' }], details: { diff, firstChangedLine: 3 }, isError: false, durationMs: 300 }, false);
   return [...user.render(width), ...assistant.render(width),
+    ...editCard.render(width),
     ...tool('./check-links guide.md', 'Checking quick-start.md…', true),
     ...tool('./check-links guide.md', 'All local links passed.', false),
     ...tool('./check-links draft.md', 'Missing target: appendix.md', false, true)];
@@ -71,24 +83,29 @@ function conversationRows(pi) {
 
 // Rex serializes terminal cells as styled inline divs. Preserve only the styles
 // this sample uses; fail rather than silently painting a new style incorrectly.
-function pangoMarkup(capture, palette) {
+function pangoMarkup(capture, colors) {
   const color = value => {
     const index = /^var\(--vt-palette-(\d+)\)$/.exec(value);
-    if (index && palette[index[1]]) return palette[index[1]];
+    if (index && colors.palette[index[1]]) return colors.palette[index[1]];
     const rgb = /^rgb\((\d+), (\d+), (\d+)\)$/.exec(value);
     if (rgb) return '#' + rgb.slice(1).map(n => (+n).toString(16).padStart(2, '0')).join('');
     throw new Error(`Unknown Rex color: ${value}`);
   };
   return capture.trimEnd().replace(/<a href="[^"]*">|<\/a>/g, '').replaceAll('</div>', '</span>').replace(/<div style="([^"]*)">/g, (_, styles) => {
+    let fg, bg, inverted = false;
     const attrs = [];
     for (const style of styles.split(';').filter(Boolean)) {
       const [key, value] = style.trim().split(': ');
-      if (key === 'color') attrs.push(`foreground="${color(value)}"`);
-      else if (key === 'background-color') attrs.push(`background="${color(value)}"`);
+      if (key === 'color') fg = color(value);
+      else if (key === 'background-color') bg = color(value);
+      else if (style.trim() === 'filter: invert(100%)') inverted = true;
       else if (style.trim() === 'font-weight: bold') attrs.push('weight="bold"');
       else if (style.trim() === 'text-decoration-line: underline') attrs.push('underline="single"');
       else if (!['display', 'font-family', 'white-space', 'text-decoration-style'].includes(key)) throw new Error(`Unknown Rex style: ${style}`);
     }
+    if (inverted) [fg, bg] = [bg ?? colors.background, fg ?? colors.foreground];
+    if (fg) attrs.push(`foreground="${fg}"`);
+    if (bg) attrs.push(`background="${bg}"`);
     return `<span ${attrs.join(' ')}>`;
   });
 }
@@ -130,7 +147,7 @@ try {
       throw new Error(`Incomplete ${mode} terminal capture`);
     }
     const markup = join(work, `${mode}.pango`);
-    writeFileSync(markup, pangoMarkup(capture, colors.palette));
+    writeFileSync(markup, pangoMarkup(capture, colors));
     // Overlap fractional line boxes by a pixel so adjacent cell fills meet cleanly.
     execFileSync('pango-view', ['--no-display', '--pixels', '--spacing=-1', '--font=Lilex, monospace 18', '--margin=16',
       `--foreground=${colors.foreground}`, `--background=${colors.background}`, '--markup', '-o', join(work, `${mode}.png`), markup], {stdio: 'inherit'});
