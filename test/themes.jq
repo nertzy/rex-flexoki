@@ -40,6 +40,7 @@ def check_pi($p; $c):
   require($p.vars.bg == rex("background"); "pi vars.bg must match Rex background"),
   require($c.text == rex("foreground"); "pi text must match Rex foreground"),
   ({border:"ui", borderAccent:"cy", customMessageBg:"bg-2", mdLink:"row-cy",
+    mdCode:"code-cy", mdCodeBlock:"code-cy",
     warning:"row-or", error:"row-re", success:"row-gr"} | to_entries[] as $e
    | require($p.colors[$e.key] == $e.value; "pi \($e.key): expected reference \($e.value)")),
   # Pin resolved colors, not aliases: swapping readable swatches must still fail.
@@ -47,6 +48,7 @@ def check_pi($p; $c):
     warning:shade("#9D4310"; "#EC8B49"), error:shade("#AF3029"; "#E8705F"),
     customMessageLabel:shade("#5E409D"; "#A699D0"),
     muted:shade("#575653"; "#B7B5AC"), dim:shade("#575653"; "#B7B5AC"),
+    mdCode:shade("#1C6C66"; "#87D3C3"), mdCodeBlock:shade("#1C6C66"; "#87D3C3"),
     syntaxKeyword:shade("#536907"; "#BEC97E"), syntaxFunction:shade("#9D4310"; "#F9AE77"),
     syntaxVariable:shade("#205EA6"; "#92BFDB"), syntaxString:shade("#1C6C66"; "#87D3C3"),
     syntaxNumber:shade("#5E409D"; "#C4B9E0"), syntaxType:shade("#664D01"; "#DFB431")} | to_entries[] as $e
@@ -81,9 +83,10 @@ def check_terminal($canvas; $c):
 def expected_glow_colors:
   shade("#6F6E69"; "#878580") as $tx2
   | shade("#24837B"; "#3AA99F") as $cy
-  | shade("#BC5215"; "#DA702C") as $or
   | {block_quote:$tx2, strikethrough:$tx2, hr:$tx2, image_text:$tx2,
-     link:$cy, link_text:$cy, code:$or, code_block:$cy};
+     link:$cy, link_text:$cy, code:rex("foreground"), code_block:$cy};
+
+def expected_glow_code_bg: shade("#E6E4D9"; "#282726");
 
 def expected_chroma:
   # Canonical Flexoki syntax accents: 600 on paper, 400 on black, with tx-2 for
@@ -110,12 +113,13 @@ def check_chroma($expected; $canvas):
 
 def strip_glow_colors: with_entries(.value |= del(.color));
 
-def check_glow($g; $h; $canvas):
-  # Primary ANSI accents (normal bank) plus gray 8 for muted prose cues.
-  {link:"6", link_text:"6", code:"3", code_block:"6"} as $accents
+def check_glow($g; $h; $canvas; $ui):
+  # Primary ANSI cyan plus gray 8 for muted prose cues.
+  {link:"6", link_text:"6", code:"6", code_block:"6"} as $accents
   | {block_quote:"8", strikethrough:"8", hr:"8", image_text:"8"} as $muted
   | ($accents + $muted) as $indexed
   | expected_glow_colors as $hex_roles
+  | expected_glow_code_bg as $code_bg
   | (("document", "text", "paragraph") as $role
      | require(($g[$role] | has("color") | not); "Glow \($role): expected terminal foreground"),
        require(($h[$role] | has("color") | not); "Glow \($role): expected terminal foreground")),
@@ -127,8 +131,12 @@ def check_glow($g; $h; $canvas):
         | if ($slot|type) == "string" and ($slot|test("\\A([0-9]|1[0-5])\\z"))
           then select($accents | has($role) | not) | floor_ratio("Glow \($role) ANSI \($slot)"; rex($slot); $canvas; 4.5)
           else fail("Glow \($role): invalid ANSI slot \($slot|tojson)") end)),
+    require($code_bg == $ui; "Glow code background \($code_bg) must match pi vars.ui \($ui)"),
+    require($h.code == {prefix:"\u00a0", suffix:"\u00a0", color:$hex_roles.code, background_color:$code_bg};
+            "Glow code: expected ui chip with NBSP padding and terminal foreground, got \($h.code|tojson)"),
     ($h | to_entries[] | .key as $role | .value | object_at("Glow \($role)")
-     | require(has("background_color") | not; "Glow \($role): expected terminal background"),
+     | (if $role == "code" then empty
+        else require(has("background_color") | not; "Glow \($role): expected terminal background") end),
        (select(has("color"))
         | require($hex_roles | has($role); "Glow \($role): unexpected explicit color"),
           require((.color|ascii_upcase) == $hex_roles[$role];
@@ -136,13 +144,15 @@ def check_glow($g; $h; $canvas):
     ($hex_roles | to_entries[] as $e
      | require(($h[$e.key].color // "" | ascii_upcase) == $e.value;
                "Glow \($e.key): expected \($e.value), got \($h[$e.key].color)")),
-    (("block_quote", "strikethrough", "hr", "image_text", "code") as $role
+    (("block_quote", "strikethrough", "hr", "image_text") as $role
      | floor_ratio("Glow \($role)"; $hex_roles[$role]; $canvas; 4.5)),
-    (($h | del(.code_block.chroma) | strip_glow_colors) as $h_layout
+    floor_ratio("Glow code on chip"; $hex_roles.code; $code_bg; 4.5),
+    band("Glow code chip/canvas"; $code_bg; $canvas; 1.15; 1.35),
+    (($h | del(.code_block.chroma, .code.background_color, .code.prefix, .code.suffix) | strip_glow_colors) as $h_layout
      | ($g | strip_glow_colors) as $g_layout
      | (($h_layout + $g_layout) | keys[]) as $role
      | require(($h_layout | has($role)) == ($g_layout | has($role)) and $h_layout[$role] == $g_layout[$role];
-               "Glow \($role): only colors and fenced syntax should differ from the terminal style")),
+               "Glow \($role): only colors, inline-code chip styling, and fenced syntax should differ from the terminal style")),
     ($h.code_block.chroma | check_chroma(expected_chroma; $canvas));
 
 def check_surfaces($c; $canvas):
@@ -172,7 +182,7 @@ def check_surfaces($c; $canvas):
 | ($p.vars | object_at("pi vars")) as $vars
 | ($p.colors | object_at("pi colors") | resolve_colors($vars)) as $c
 | rex("background") as $canvas
-| check_pi($p; $c), check_terminal($canvas; $c), check_glow($g; $h; $canvas), check_surfaces($c; $canvas),
+| check_pi($p; $c), check_terminal($canvas; $c), check_glow($g; $h; $canvas; $vars["ui"]), check_surfaces($c; $canvas),
   "\($name): weakest ANSI accent/canvas \([range(1;7),range(9;15) | contrast(rex(.); $canvas)] | min | rounded):1, " +
   "running/canvas \(contrast($c.toolPendingBg; $canvas)|rounded):1, " +
   "running/finished \(contrast($c.toolPendingBg; $c.toolSuccessBg)|rounded):1, " +

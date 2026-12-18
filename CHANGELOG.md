@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Styled inline code in Glow’s light and dark themes as neutral text on a Flexoki `ui` chip (base-100 on paper, base-900 on black), and switched inline code in pi (`mdCode`) and Glow’s ANSI-only style to cyan so code snippets stay distinct from orange/amber warning text.
+
 ## 0.3.0 - 2026-12-12
 
 - Restored distinct Flexoki hues on pi semantic text roles (links, diffs, accents, status text, and muted hierarchy) using 600/700 stops in light mode and 300 stops in dark mode while keeping 4.5:1 contrast across every message and tool surface.

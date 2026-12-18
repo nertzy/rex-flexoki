@@ -63,7 +63,7 @@
     "mdHeading": "row-tx",
     "mdLink": "row-cy",
     "mdLinkUrl": "row-muted",
-    "mdCode": "code-or",
+    "mdCode": "code-cy",
     "mdCodeBlock": "code-cy",
     "mdCodeBlockBorder": "tx",
     "mdQuote": "row-muted",
