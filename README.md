@@ -26,7 +26,7 @@ In **Settings > Themes**, choose **rex-flexoki-light** for Light Mode and **rex-
 
 ## Read Markdown in a Rex pane
 
-For syntax highlighting, choose the [paper style](glow/rex-flexoki-light.json) or the [dark style](glow/rex-flexoki-dark.json) to match the terminal background. Tag fenced blocks with their language (for example, `ruby`, `sh`, or `json`). Both styles use Flexoki's canonical 600 (paper) and 400 (dark) accents with muted `tx-2` grays for quotes, rules, strikethrough, comments, and punctuation; Glow rounds fenced syntax colors to the 256-color palette its code formatter supports.
+For syntax highlighting, choose the [paper style](glow/rex-flexoki-light.json) or the [dark style](glow/rex-flexoki-dark.json) to match the terminal background. Tag fenced blocks with their language (for example, `ruby`, `sh`, or `json`). Both styles use Flexoki's canonical 600 (paper) and 400 (dark) accents, neutral `ui` chips for inline code, and muted `tx-2` grays for quotes, rules, strikethrough, comments, and punctuation; Glow rounds fenced syntax colors to the 256-color palette its code formatter supports.
 
 From this checkout, render a file on paper:
 
@@ -50,7 +50,7 @@ export MD_PANE_GLOW_STYLE="$PWD/glow/rex-flexoki-{appearance}.json"
 
 md-pane substitutes `light` or `dark` when it starts Glow. If macOS changes appearance, send `SIGWINCH` to the `md-pane-glow` wrapper to reload the matching file. The pattern is an md-pane setting; use a concrete file with Glow's `-s` flag.
 
-For one style that follows the terminal palette without syntax highlighting, use [rex-flexoki.json](glow/rex-flexoki.json). Body text uses the terminal foreground, quotes and rules use muted gray, links use underlined cyan, inline code uses amber, and fenced blocks use cyan. To use it everywhere, run `glow config` and set `style` to the file's absolute path.
+For one style that follows the terminal palette without syntax highlighting, use [rex-flexoki.json](glow/rex-flexoki.json). Body text uses the terminal foreground, quotes and rules use muted gray, links use underlined cyan, and inline code and fenced blocks use cyan. To use it everywhere, run `glow config` and set `style` to the file's absolute path.
 
 ## Match pi to Rex
 
@@ -66,7 +66,7 @@ For regular use, run `make install-pi`. It copies the JSON files into `$PI_CODIN
 
 The themes follow [Flexoki's semantic mappings](https://stephango.com/flexoki#mappings). In the pi files, `bg` means background and `tx` means primary text; neither names a fixed swatch.
 
-- **Code:** keywords are green, functions orange, variables blue, strings cyan, and numbers purple. Glow also distinguishes constants in yellow and import keywords in red when the language lexer identifies them.
+- **Code:** inline code sits on a neutral `ui` chip in Glow’s light and dark styles, and uses cyan where backgrounds are unavailable (pi and Glow’s ANSI-only style), keeping amber and orange reserved for warnings and functions. Keywords are green, functions orange, variables blue, strings and unhighlighted code blocks cyan, and numbers purple. Glow also distinguishes constants in yellow and import keywords in red when the language lexer identifies them.
 - **Interface:** borders use Flexoki's neutral UI colors. Links and active controls use cyan; warning text is orange.
 - **Conversation:** the user band is base-100 on paper and base-900 on black. Ordinary replies have no colored panel.
 - **Tools:** yellow means running, green means finished, and red means failed. Within each theme, the fills have similar brightness so that no state dominates.
@@ -95,7 +95,7 @@ Use the default foreground for prose. Bright white on paper and black on the dar
 - Default terminal text and the two gray text slots must reach 4.5:1 on the canvas.
 - A terminal selection must differ from the canvas, user band, and tool fills by at least 3:1. Selected text must reach 4.5:1 on its fill.
 
-ANSI accents are checked for exact agreement with Ghostty, not a minimum contrast. The weakest is bright yellow on paper (2.31:1). On black it is bright magenta (2.85:1). Glow’s terminal-only style uses the primary ANSI inks (`3`, `6`) and gray (`8`); the light and dark Glow styles use explicit canonical Flexoki hexes checked for exact swatch agreement, with 4.5:1 contrast enforced on muted grays, default code text, and inline code.
+ANSI accents are checked for exact agreement with Ghostty, not a minimum contrast. The weakest is bright yellow on paper (2.31:1). On black it is bright magenta (2.85:1). Glow’s terminal-only style uses primary ANSI cyan (`6`) and gray (`8`); the light and dark Glow styles use explicit canonical Flexoki hexes checked for exact swatch agreement, with 4.5:1 contrast enforced on muted grays, default code text, and inline code on its `ui` chip.
 
 Flexoki recommends base-200 for primary text on black. Rex and pi use the brighter base-100 for ordinary text in dark mode. Code and status text stay within their Flexoki hue when a message band needs more contrast.
 

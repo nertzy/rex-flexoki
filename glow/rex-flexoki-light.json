@@ -18,7 +18,7 @@
   "link": { "color": "#24837B", "underline": true },
   "link_text": { "color": "#24837B", "underline": true },
   "image_text": { "format": "Image: {{.text}} → ", "color": "#6F6E69" },
-  "code": { "color": "#BC5215" },
+  "code": { "prefix": "\u00a0", "suffix": "\u00a0", "color": "#100F0F", "background_color": "#E6E4D9" },
   "code_block": {
     "indent": 2,
     "color": "#24837B",

@@ -24,6 +24,12 @@ fg_of() {
   [[ $style =~ (38;5;[0-9]+|38;2;[0-9]+;[0-9]+;[0-9]+) ]] || return 1
   printf '%s\n' "${BASH_REMATCH[1]}"
 }
+bg_of() {
+  local style
+  style=$(style_of "$1") || return 1
+  [[ $style =~ (48;5;[0-9]+|48;2;[0-9]+;[0-9]+;[0-9]+) ]] || return 1
+  printf '%s\n' "${BASH_REMATCH[1]}"
+}
 fail() { echo "$name: $*" >&2; exit 1; }
 distinct() {
   local a b
@@ -75,7 +81,13 @@ MD
   [[ $output =~ $body ]] || fail 'expected plain body text'
   [[ $output == *https://example.org* ]] || fail 'expected link destination'
   style_of link >/dev/null || fail 'expected a styled link'
-  style_of 'inline code' >/dev/null || fail 'expected styled inline code'
+  if [[ $name == rex-flexoki ]]; then
+    style_of 'inline code' >/dev/null || fail 'expected styled inline code'
+  else
+    chip=$'\xc2\xa0inline code\xc2\xa0'
+    bg_of "$chip" >/dev/null || fail 'expected a background chip on inline code'
+    distinct link "$chip"
+  fi
   style_of Quoted >/dev/null || fail 'expected a styled quote'
   style_of retired >/dev/null || fail 'expected styled strikethrough'
   style_of '────────' >/dev/null || fail 'expected a styled rule'
@@ -89,7 +101,6 @@ MD
     [[ $plain == *"$snippet"* ]] || fail "missing rendered code: $snippet"
   done
   if [[ $name != rex-flexoki ]]; then
-    distinct link 'inline code'
     distinct def '"hello"'; distinct printf "'%s\\n'"; distinct '"retries"' 3
   fi
   echo "$name: Glow rendered prose, links, lists, tables and code"
