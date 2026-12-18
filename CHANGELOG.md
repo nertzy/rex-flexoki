@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.3.1 - 2026-12-18
+
 - Styled inline code in Glow’s light and dark themes as neutral text on a Flexoki `ui` chip (base-100 on paper, base-900 on black), and switched inline code in pi (`mdCode`) and Glow’s ANSI-only style to cyan so code snippets stay distinct from orange/amber warning text.
 
 ## 0.3.0 - 2026-12-12
