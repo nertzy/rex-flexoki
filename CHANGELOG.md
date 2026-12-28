@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Aligned Rex, pi, and Glow strictly with Flexoki’s semantic mappings: moved `userMessageBg`, `toolPendingBg`, `export.infoBg`, and Glow inline-code chips to `bg-2` (`base-50` / `base-950`); moved finished and failed pi tool cards to canonical Flexoki `green-50`/`950` and `red-50`/`950`; restored canonical `tx` (`base-200`) for dark primary text, `tx-2` for muted text, `dim`, pi code-fence delimiters (`mdCodeBlockBorder`), and Rex ANSI 7, `tx-3` for comments and Rex ANSI 8, `ui` for Glow horizontal rules, and canonical 600/400 swatches for all pi accents and Rex’s light cursor.
+- Switched Rex terminal drag selection to inverted Flexoki cyan (`cyan-700` on paper, `cyan-500` on black, with canvas-colored text) and updated Glow’s ANSI-only style to use ANSI 7 for readable muted prose while keeping ANSI 8 for horizontal rules.
+- Added pi’s real prompt editor and statusline footer to `script/previews.mjs` and regenerated `preview/light.png` and `preview/dark.png`.
+
 ## 0.3.1 - 2026-12-18
 
 - Styled inline code in Glow’s light and dark themes as neutral text on a Flexoki `ui` chip (base-100 on paper, base-900 on black), and switched inline code in pi (`mdCode`) and Glow’s ANSI-only style to cyan so code snippets stay distinct from orange/amber warning text.
