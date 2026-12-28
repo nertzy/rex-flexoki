@@ -50,7 +50,7 @@ function terminalRows(mode, colors) {
   ];
 }
 
-function conversationRows(pi) {
+function conversationRows(pi, themeModule, colors) {
   const user = new pi.UserMessageComponent('Show the `localLinks` filter and check the guide links.');
   const text = ['See the [link guide](https://example.org/links).', '', '```typescript',
     'function localLinks(paths: string[], limit = 12) {',
@@ -58,13 +58,14 @@ function conversationRows(pi) {
   const assistant = new pi.AssistantMessageComponent({ role: 'assistant', content: [{ type: 'text', text }], stopReason: 'stop' });
   const bash = pi.createBashToolDefinition(root);
   const edit = pi.createEditToolDefinition(root);
+  const tui = { requestRender() {}, terminal: { rows: 40, columns: width } };
   function tool(command, output, partial, isError = false) {
-    const card = new pi.ToolExecutionComponent('bash', 'sample', {command}, {}, bash, {requestRender() {}}, root);
+    const card = new pi.ToolExecutionComponent('bash', 'sample', {command}, {}, bash, tui, root);
     card.setArgsComplete();
     card.updateResult({ content: [{ type: 'text', text: output }], isError, durationMs: 300 }, partial);
     return card.render(width);
   }
-  const editCard = new pi.ToolExecutionComponent('edit', 'sample-edit', {path: 'links.ts'}, {}, edit, {requestRender() {}}, root);
+  const editCard = new pi.ToolExecutionComponent('edit', 'sample-edit', {path: 'links.ts'}, {}, edit, tui, root);
   editCard.setArgsComplete();
   const diff = [
     ' 1 function localLinks(paths: string[], limit = 12) {',
@@ -74,11 +75,42 @@ function conversationRows(pi) {
     ' 4 }',
   ].join('\n');
   editCard.updateResult({ content: [{ type: 'text', text: 'Successfully replaced 1 block(s) in links.ts.' }], details: { diff, firstChangedLine: 3 }, isError: false, durationMs: 300 }, false);
+  const editor = new pi.CustomEditor(tui, themeModule.getEditorTheme(), {}, { paddingX: 1 });
+  editor.borderColor = themeModule.theme.getThinkingBorderColor('medium');
+  editor.focused = true;
+  editor.setText('Add a test for the missing appendix link.');
+  const sampleHome = process.env.HOME || process.env.USERPROFILE || '/home/user';
+  const session = {
+    model: { id: 'model', provider: 'provider', reasoning: true, contextWindow: 200000 },
+    state: { model: { id: 'model', provider: 'provider', reasoning: true, contextWindow: 200000 }, thinkingLevel: 'medium' },
+    sessionManager: {
+      getCwd: () => join(sampleHome, 'docs', 'guide'),
+      getSessionName: () => undefined,
+      getEntryCount: () => 1,
+      getSessionId: () => 'preview',
+      getLeafId: () => 'leaf',
+      getEntries: () => [{ type: 'usage', usage: { input: 1800, output: 420, cacheRead: 0, cacheWrite: 0, cost: { total: 0 } } }],
+    },
+    modelRuntime: { isUsingSubscription: () => false },
+    getContextUsage: () => ({ percent: 14.2, contextWindow: 200000 }),
+  };
+  const footerData = {
+    getGitBranch: () => 'main',
+    getAvailableProviderCount: () => 1,
+    getExtensionStatuses: () => new Map(),
+  };
+  const footer = new pi.FooterComponent(session, footerData);
+  footer.setAutoCompactEnabled(false);
+  const cursor = `38;2;${rgb(colors['cursor-text'])};48;2;${rgb(colors['cursor-color'])}`;
+  const promptRows = editor.render(width).map(line => line
+    .replaceAll('\x1b_pi:c\x07', '')
+    .replace(/\x1b_pi:fc\x07(.*?)\x1b_pi:\/fc\x07/g, (_, cell) => sgr(cursor, cell)));
   return [...user.render(width), ...assistant.render(width),
     ...editCard.render(width),
     ...tool('./check-links guide.md', 'Checking quick-start.md…', true),
     ...tool('./check-links guide.md', 'All local links passed.', false),
-    ...tool('./check-links draft.md', 'Missing target: appendix.md', false, true)];
+    ...tool('./check-links draft.md', 'Missing target: appendix.md', false, true),
+    '', ...promptRows, ...footer.render(width)];
 }
 
 // Rex serializes terminal cells as styled inline divs. Preserve only the styles
@@ -137,13 +169,13 @@ try {
   const load = path => import(pathToFileURL(resolve(pkg, 'dist', path)));
   const pi = await load('index.js');
   // initTheme silently falls back to Pi's system theme. Render the exact file or fail.
-  const {loadThemeFromPath, setThemeInstance} = await load('modes/interactive/theme/theme.js');
+  const themeModule = await load('modes/interactive/theme/theme.js');
   for (const mode of modes) {
     const colors = readPalette(mode);
-    setThemeInstance(loadThemeFromPath(join(root, 'pi', `rex-flexoki-${mode}.json`), 'truecolor'));
-    const rows = [...terminalRows(mode, colors), ...conversationRows(pi)];
+    themeModule.setThemeInstance(themeModule.loadThemeFromPath(join(root, 'pi', `rex-flexoki-${mode}.json`), 'truecolor'));
+    const rows = [...terminalRows(mode, colors), ...conversationRows(pi, themeModule, colors)];
     const capture = captureRows(rows, work);
-    if (!capture.includes(`Rex Flexoki / ${mode}`) || !capture.includes('Missing target: appendix.md')) {
+    if (!capture.includes(`Rex Flexoki / ${mode}`) || !capture.includes('Missing target: appendix.md') || !capture.includes('Add a test for the missing appendix link.')) {
       throw new Error(`Incomplete ${mode} terminal capture`);
     }
     const markup = join(work, `${mode}.pango`);

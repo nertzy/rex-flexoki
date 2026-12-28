@@ -17,7 +17,7 @@ It does not change your Rex palettes or execute the sample commands. No model or
 You’ll need:
 
 - Rex’s CLI connected to a local Rex server.
-- Node.js and the `@earendil-works/pi-coding-agent` npm package (tested with Pi 1.9.0).
+- Node.js and the `@earendil-works/pi-coding-agent` npm package (tested with Pi 1.12.0).
 - Pango’s `pango-view`. Install the Lilex font for the same typography as the checked-in images.
 
 A global npm installation of Pi is detected automatically. For a Pi package installed elsewhere, point `PI_PACKAGE_DIR` at the package directory containing its `dist/` folder:
