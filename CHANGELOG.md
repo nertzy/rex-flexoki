@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.4.0 - 2026-12-29
+
 - Added Flexoki colorful headings (`h1`–`h6` mapped to `re`, `or`, `ye`, `gr`, `bl`, `pu` in `glow/rex-flexoki-{light,dark}.json` and ANSI slots `1`, `3`, `2`, `6`, `4`, `5` in `glow/rex-flexoki.json`), dropped `###`–`######` heading prefixes, stepped heading emphasis (`h1` bold underlined, `h2` bold, `h3`–`h4` regular, `h5`–`h6` italic), and completed Glow’s Chroma syntax table with `diff` roles (`generic_deleted`, `generic_inserted`, `generic_subheading`), string escapes, preprocessors, reserved keywords, exceptions, and `name_other`.
 - Aligned Rex, pi, and Glow strictly with Flexoki’s semantic mappings: moved `userMessageBg`, `toolPendingBg`, `export.infoBg`, and Glow inline-code chips to `bg-2` (`base-50` / `base-950`); moved finished and failed pi tool cards to canonical Flexoki `green-50`/`950` and `red-50`/`950`; restored canonical `tx` (`base-200`) for dark primary text, `tx-2` for muted text, `dim`, pi code-fence delimiters (`mdCodeBlockBorder`), and Rex ANSI 7, `tx-3` for comments and Rex ANSI 8, `ui` for Glow horizontal rules, and canonical 600/400 swatches for all pi accents and Rex’s light cursor.
 - Switched Rex terminal drag selection to inverted Flexoki cyan (`cyan-700` on paper, `cyan-500` on black, with canvas-colored text) and updated Glow’s ANSI-only style to use ANSI 7 for readable muted prose while keeping ANSI 8 for horizontal rules.
