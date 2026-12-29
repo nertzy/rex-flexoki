@@ -26,7 +26,7 @@ In **Settings > Themes**, choose **rex-flexoki-light** for Light Mode and **rex-
 
 ## Read Markdown in a Rex pane
 
-For syntax highlighting, choose the [paper style](glow/rex-flexoki-light.json) or the [dark style](glow/rex-flexoki-dark.json) to match the terminal background. Tag fenced blocks with their language (for example, `ruby`, `sh`, or `json`). Both styles use Flexoki's canonical 600 (paper) and 400 (dark) accents, neutral `bg-2` chips for inline code, `ui` for horizontal rules, `tx-2` grays for quotes, strikethrough, image captions, and punctuation, and `tx-3` for comments; Glow rounds fenced syntax colors to the 256-color palette its code formatter supports.
+For syntax highlighting, choose the [paper style](glow/rex-flexoki-light.json) or the [dark style](glow/rex-flexoki-dark.json) to match the terminal background. Tag fenced blocks with their language (for example, `ruby`, `sh`, `json`, or `diff`). Both styles use Flexoki's canonical 600 (paper) and 400 (dark) accents — including colorful headings matching Obsidian Minimal's Flexoki progression (H1–H6: red, orange, yellow, green, blue, purple; bold underlined H1, bold H2, regular H3–H4, italic H5–H6) — neutral `bg-2` chips for inline code, `ui` for horizontal rules, `tx-2` grays for quotes, strikethrough, image captions, and punctuation, and `tx-3` for comments; Glow rounds fenced syntax colors to the 256-color palette its code formatter supports.
 
 From this checkout, render a file on paper:
 
@@ -50,7 +50,7 @@ export MD_PANE_GLOW_STYLE="$PWD/glow/rex-flexoki-{appearance}.json"
 
 md-pane substitutes `light` or `dark` when it starts Glow. If macOS changes appearance, send `SIGWINCH` to the `md-pane-glow` wrapper to reload the matching file. The pattern is an md-pane setting; use a concrete file with Glow's `-s` flag.
 
-For one style that follows the terminal palette without syntax highlighting, use [rex-flexoki.json](glow/rex-flexoki.json). Body text uses the terminal foreground, quotes and strikethrough use muted gray (ANSI 7), horizontal rules use faint gray (ANSI 8), links use underlined cyan, and inline code and fenced blocks use cyan. To use it everywhere, run `glow config` and set `style` to the file's absolute path.
+For one style that follows the terminal palette without syntax highlighting, use [rex-flexoki.json](glow/rex-flexoki.json). Body text uses the terminal foreground, H1–H6 cycle through the six normal chromatic ANSI slots (red, yellow, green, cyan, blue, magenta), quotes and strikethrough use muted gray (ANSI 7), horizontal rules use faint gray (ANSI 8), links use underlined cyan, and inline code and fenced blocks use cyan. To use it everywhere, run `glow config` and set `style` to the file's absolute path.
 
 ## Match pi to Rex
 
@@ -97,7 +97,7 @@ Use the default foreground for prose. Bright white on paper and black on the dar
 
 Chromatic accents across Rex, pi, and Glow are pinned to Flexoki’s canonical 600 (paper) and 400 (black) swatches rather than stepped out per hue to chase 4.5:1 on tinted bands. In pi, canonical accents stay above 3:1 on the canvas (weakest is light yellow `syntaxType` at 3.39:1; on black, red is 4.42:1). ANSI bright accents match Ghostty exactly (weakest is bright yellow on paper at 2.31:1; on black, bright magenta at 2.85:1). Comments and Rex ANSI 8 use canonical `tx-3` (2.00:1 on paper, 2.61:1 on black), and light cursor text on canonical `cy` is 4.43:1 (dark is 6.70:1).
 
-Glow’s terminal-only style uses primary ANSI cyan (`6`), muted gray (`7`) for quotes, strikethrough, and image captions, and faint gray (`8`) for horizontal rules. The light and dark Glow styles pin canonical Flexoki hexes, enforce 4.5:1 on muted prose, default code text, and inline code on its `bg-2` chip, and use `ui` for decorative horizontal rules.
+Glow’s terminal-only style uses the six normal chromatic ANSI slots (`1`, `3`, `2`, `6`, `4`, `5`) for H1–H6, primary ANSI cyan (`6`) for links and code, muted gray (`7`) for quotes, strikethrough, and image captions, and faint gray (`8`) for horizontal rules. The light and dark Glow styles pin canonical Flexoki hexes, enforce 3:1 on headings and 4.5:1 on muted prose, default code text, and inline code on its `bg-2` chip, and use `ui` for decorative horizontal rules.
 
 A palette cannot add speaker labels or announce a tool's state to a screen reader. Those cues belong to the application. The checks cover palette pairs, not full accessibility conformance or arbitrary colors printed by terminal programs.
 

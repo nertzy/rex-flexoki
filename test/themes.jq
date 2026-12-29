@@ -106,7 +106,10 @@ def expected_glow_colors:
   shade("#6F6E69"; "#878580") as $tx2
   | shade("#E6E4D9"; "#282726") as $ui
   | shade("#24837B"; "#3AA99F") as $cy
-  | {block_quote:$tx2, strikethrough:$tx2, hr:$ui, image_text:$tx2,
+  | {h1:shade("#AF3029"; "#D14D41"), h2:shade("#BC5215"; "#DA702C"),
+     h3:shade("#AD8301"; "#D0A215"), h4:shade("#66800B"; "#879A39"),
+     h5:shade("#205EA6"; "#4385BE"), h6:shade("#5E409D"; "#8B7EC8"),
+     block_quote:$tx2, strikethrough:$tx2, hr:$ui, image_text:$tx2,
      link:$cy, link_text:$cy, code:rex("foreground"), code_block:$cy};
 
 def expected_glow_code_bg: shade("#F2F0E5"; "#1C1B1A");
@@ -116,16 +119,22 @@ def expected_chroma:
   # and tx-2 for operators and punctuation.
   shade("#6F6E69"; "#878580") as $tx2
   | shade("#B7B5AC"; "#575653") as $tx3
+  | shade("#AF3029"; "#D14D41") as $re
   | shade("#BC5215"; "#DA702C") as $or
   | shade("#AD8301"; "#D0A215") as $ye
+  | shade("#66800B"; "#879A39") as $gr
+  | shade("#24837B"; "#3AA99F") as $cy
   | shade("#205EA6"; "#4385BE") as $bl
-  | shade("#AF3029"; "#D14D41") as $re
-  | {text:rex("foreground"), comment:$tx3, keyword:shade("#66800B"; "#879A39"),
-     keyword_type:$ye, operator:$tx2, punctuation:$tx2, name:$bl, name_builtin:$or,
-     name_function:$or, name_tag:$bl, name_attribute:$bl, name_class:$or,
-     name_constant:$ye, literal_string:shade("#24837B"; "#3AA99F"),
+  | {text:rex("foreground"), comment:$tx3, comment_preproc:$tx3,
+     keyword:$gr, keyword_reserved:$gr, keyword_namespace:$re, keyword_type:$ye,
+     operator:$tx2, punctuation:$tx2, name:$bl, name_builtin:$or,
+     name_tag:$bl, name_attribute:$bl, name_class:$or, name_constant:$ye,
+     name_decorator:shade("#A02F6F"; "#CE5D97"), name_exception:$re,
+     name_function:$or, name_other:$bl,
      literal_number:shade("#5E409D"; "#8B7EC8"),
-     name_decorator:shade("#A02F6F"; "#CE5D97"), keyword_namespace:$re, error:$re};
+     literal_string:$cy, literal_string_escape:$or,
+     generic_deleted:$re, generic_inserted:$gr, generic_subheading:$cy,
+     error:$re};
 
 def check_chroma($expected; $canvas):
   object_at("Glow code_block.chroma") as $chroma
@@ -138,14 +147,16 @@ def check_chroma($expected; $canvas):
 def strip_glow_colors: with_entries(.value |= del(.color));
 
 def check_glow($g; $h; $canvas; $bg2; $ui):
-  # Primary ANSI cyan, ANSI 7 (tx-2) for muted prose, and ANSI 8 (tx-3) for decorative rules.
-  {link:"6", link_text:"6", code:"6", code_block:"6"} as $accents
+  # Six normal ANSI chromatic slots for headings, ANSI cyan for links and code,
+  # ANSI 7 (tx-2) for muted prose, and ANSI 8 (tx-3) for decorative rules.
+  {h1:"1", h2:"3", h3:"2", h4:"6", h5:"4", h6:"5"} as $headings
+  | {link:"6", link_text:"6", code:"6", code_block:"6"} as $accents
   | {block_quote:"7", strikethrough:"7", image_text:"7"} as $muted
   | {hr:"8"} as $rules
-  | ($accents + $muted + $rules) as $indexed
+  | ($headings + $accents + $muted + $rules) as $indexed
   | expected_glow_colors as $hex_roles
   | expected_glow_code_bg as $code_bg
-  | (("document", "text", "paragraph") as $role
+  | (("document", "text", "paragraph", "heading") as $role
      | require(($g[$role] | has("color") | not); "Glow \($role): expected terminal foreground"),
        require(($h[$role] | has("color") | not); "Glow \($role): expected terminal foreground")),
     ($indexed | to_entries[] as $e
@@ -153,8 +164,12 @@ def check_glow($g; $h; $canvas; $bg2; $ui):
     ($g | to_entries[] | .key as $role | .value | object_at("Glow \($role)")
      | require(has("background_color") | not; "Glow \($role): expected terminal background"),
        (select(has("color")) | .color as $slot
-        | if ($slot|type) == "string" and ($slot|test("\\A([0-9]|1[0-5])\\z"))
-          then select($muted | has($role)) | floor_ratio("Glow \($role) ANSI \($slot)"; rex($slot); $canvas; 4.5)
+        | require($indexed | has($role); "Glow \($role): unexpected explicit ANSI color"),
+          if ($slot|type) == "string" and ($slot|test("\\A([0-9]|1[0-5])\\z"))
+          then
+            if $muted | has($role) then floor_ratio("Glow \($role) ANSI \($slot)"; rex($slot); $canvas; 4.5)
+            elif $headings | has($role) then floor_ratio("Glow \($role) ANSI \($slot)"; rex($slot); $canvas; 3)
+            else empty end
           else fail("Glow \($role): invalid ANSI slot \($slot|tojson)") end)),
     require($code_bg == $bg2; "Glow code background \($code_bg) must match pi vars.bg-2 \($bg2)"),
     require($hex_roles.hr == $ui; "Glow hr \($hex_roles.hr) must match pi vars.ui \($ui)"),
@@ -170,6 +185,8 @@ def check_glow($g; $h; $canvas; $bg2; $ui):
     ($hex_roles | to_entries[] as $e
      | require(($h[$e.key].color // "" | ascii_upcase) == $e.value;
                "Glow \($e.key): expected \($e.value), got \($h[$e.key].color)")),
+    (("h1", "h2", "h3", "h4", "h5", "h6") as $role
+     | floor_ratio("Glow \($role)"; $hex_roles[$role]; $canvas; 3)),
     (("block_quote", "strikethrough", "image_text") as $role
      | floor_ratio("Glow \($role)"; $hex_roles[$role]; $canvas; 4.5)),
     floor_ratio("Glow code on chip"; $hex_roles.code; $code_bg; 4.5),

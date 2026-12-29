@@ -21,8 +21,13 @@ style_of() {
 fg_of() {
   local style
   style=$(style_of "$1") || return 1
-  [[ $style =~ (38;5;[0-9]+|38;2;[0-9]+;[0-9]+;[0-9]+) ]] || return 1
-  printf '%s\n' "${BASH_REMATCH[1]}"
+  if [[ $style =~ (38;5;[0-9]+|38;2;[0-9]+;[0-9]+;[0-9]+) ]]; then
+    printf '%s\n' "${BASH_REMATCH[1]}"
+  elif [[ ";$style" =~ \;((3[0-7]|9[0-7]))[\;m] ]]; then
+    printf '%s\n' "${BASH_REMATCH[1]}"
+  else
+    return 1
+  fi
 }
 bg_of() {
   local style
@@ -39,7 +44,17 @@ distinct() {
 
 for name in rex-flexoki rex-flexoki-light rex-flexoki-dark; do
   output=$(glow -s "./glow/$name.json" -w 60 - <<'MD'
-# Heading
+# Alpha
+
+## Beta
+
+### Gamma
+
+#### Delta
+
+##### Epsilon
+
+###### Zeta
 
 Ordinary prose.
 
@@ -65,7 +80,7 @@ A [link](https://example.org) and `inline code`.
 | Amber | Key |
 
 ```ruby
-def greet = "hello"
+def greet = "hello\n"
 ```
 
 ```sh
@@ -75,8 +90,21 @@ printf '%s\n' "ready"
 ```json
 { "retries": 3 }
 ```
+
+```diff
+@@ -1,2 +1,2 @@
+-old
++new
+```
 MD
   ) || fail 'Glow render failed'
+  headings=(Alpha Beta Gamma Delta Epsilon Zeta)
+  for ((i = 0; i < ${#headings[@]}; i++)); do
+    fg_of "${headings[i]}" >/dev/null || fail "expected colored ${headings[i]}"
+    for ((j = i + 1; j < ${#headings[@]}; j++)); do
+      distinct "${headings[i]}" "${headings[j]}"
+    done
+  done
   body=$'\n[[:blank:]]*Ordinary prose\\.[[:blank:]]*\n'
   [[ $output =~ $body ]] || fail 'expected plain body text'
   [[ $output == *https://example.org* ]] || fail 'expected link destination'
@@ -97,11 +125,12 @@ MD
   [[ $plain =~ '[ ] Draft'$gap'[x] Review' ]] || fail 'expected a blank line between tasks'
   [[ $plain == *'1. First'* && $plain == *'2. Next'* ]] || fail 'expected intact numbered markers'
   [[ $plain == *'│  Use'* && $plain == *'│  Key'* ]] || fail 'expected padded table cells'
-  for snippet in 'def greet = "hello"' "printf '%s\\n' \"ready\"" '{ "retries": 3 }'; do
+  for snippet in 'def greet = "hello\n"' "printf '%s\\n' \"ready\"" '{ "retries": 3 }' '@@ -1,2 +1,2 @@' '-old' '+new'; do
     [[ $plain == *"$snippet"* ]] || fail "missing rendered code: $snippet"
   done
   if [[ $name != rex-flexoki ]]; then
-    distinct def '"hello"'; distinct printf "'%s\\n'"; distinct '"retries"' 3
+    distinct def '"hello'; distinct '"hello' '\n'; distinct printf "'%s\\n'"; distinct '"retries"' 3
+    distinct '@@ -1,2 +1,2 @@' '-old'; distinct '-old' '+new'; distinct '@@ -1,2 +1,2 @@' '+new'
   fi
-  echo "$name: Glow rendered prose, links, lists, tables and code"
+  echo "$name: Glow rendered headings, prose, links, lists, tables and code"
 done
